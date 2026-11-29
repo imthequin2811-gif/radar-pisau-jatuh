@@ -1,43 +1,90 @@
 {
   "version": "C002E",
-  "status": "SOURCE_READBACK_AUDIT_ONLY",
-  "backtest": "BLOCKED",
-  "source_blob": "264c090e2154a1bddb2d916c0d553c824f252959",
+  "generated_utc": "2026-11-29T00:38:25.625854+00:00",
+  "latest_expected_session": "2026-11-27",
   "assets": {
     "NDTH": {
-      "rows": 5031,
-      "first": "2006-12-29",
-      "last": "2026-11-25",
-      "structure_errors": 0,
-      "missing_vs_TQQQ": [
-        "2026-11-27"
-      ]
+      "rows": 2994,
+      "first": "2015-01-02",
+      "last": "2026-11-27",
+      "expected": 2239,
+      "missing": 0,
+      "missing_recent": [],
+      "extra": 0,
+      "coverage_complete": true,
+      "calendar": "NASDAQ regular sessions, provider availability still needs audit",
+      "status": "COVERAGE_OK",
+      "type": "OHLC",
+      "source": "https://raw.githubusercontent.com/imthequin2811-gif/radar-pisau-jatuh/main/data/tqqq_radar/market-data.json"
     },
     "TQQQ": {
-      "rows": 1736,
-      "first": "2020-01-02",
+      "rows": 2994,
+      "first": "2015-01-02",
       "last": "2026-11-27",
-      "structure_errors": 0
+      "expected": 2239,
+      "missing": 0,
+      "missing_recent": [],
+      "extra": 0,
+      "coverage_complete": true,
+      "calendar": "NASDAQ regular sessions, provider availability still needs audit",
+      "status": "COVERAGE_OK",
+      "type": "OHLC",
+      "source": "Yahoo Finance via yfinance"
     },
-    "VIX": {
-      "rows": 1769,
-      "first": "2020-01-02",
-      "last": "2026-11-26",
-      "structure_errors": 0
+    "SQQQ": {
+      "rows": 2994,
+      "first": "2015-01-02",
+      "last": "2026-11-27",
+      "expected": 2239,
+      "missing": 0,
+      "missing_recent": [],
+      "extra": 0,
+      "coverage_complete": true,
+      "calendar": "NASDAQ regular sessions, provider availability still needs audit",
+      "status": "COVERAGE_OK",
+      "type": "OHLC",
+      "source": "Yahoo Finance via yfinance"
+    },
+    "QQQ": {
+      "rows": 2994,
+      "first": "2015-01-02",
+      "last": "2026-11-27",
+      "expected": 2239,
+      "missing": 0,
+      "missing_recent": [],
+      "extra": 0,
+      "coverage_complete": true,
+      "calendar": "NASDAQ regular sessions, provider availability still needs audit",
+      "status": "COVERAGE_OK",
+      "type": "OHLC",
+      "source": "Yahoo Finance via yfinance"
+    },
+    "NDXE": {
+      "status": "ERROR_OLD_DATA_RETAINED",
+      "error": "The read operation timed out",
+      "type": "CLOSE_ONLY",
+      "source": "FRED NASDAQNDXE"
+    },
+    "VXN": {
+      "status": "ERROR_OLD_DATA_RETAINED",
+      "error": "The read operation timed out",
+      "type": "CLOSE_ONLY",
+      "source": "FRED VXNCLS"
+    },
+    "VIX_FRED": {
+      "status": "ERROR_OLD_DATA_RETAINED",
+      "error": "The read operation timed out",
+      "type": "CLOSE_ONLY",
+      "source": "FRED VIXCLS"
+    },
+    "NDX": {
+      "status": "ERROR_OLD_DATA_RETAINED",
+      "error": "The read operation timed out",
+      "type": "CLOSE_ONLY",
+      "source": "FRED NASDAQ100"
     }
   },
-  "older_TQQQ": {
-    "rows2018_19": 503,
-    "overlap": 1614,
-    "overlap_consistent": 1613,
-    "exception": "2026-06-04",
-    "max_relative_ohlc_difference": 0.013096820764570527,
-    "merged": false
-  },
-  "membership": {
-    "source": "floyds1995/Auto-Index-Constituents-Tracker",
-    "last_snapshot": "2026-10-09",
-    "status": "UNVERIFIED_EFFECTIVE_DATES_AND_TICKER_IDENTITY"
-  },
-  "daily_new_workflow": "NOT_RUN"
+  "backtest": "BLOCKED_NO_PROFIT_CLAIM",
+  "calendar_lock": "C002C unchanged; exchange sessions only validate source data, not indicator anchors",
+  "reconstruction_status": "manual optional --reconstruct; not validated"
 }
