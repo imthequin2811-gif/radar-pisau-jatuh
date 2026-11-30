@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   schedule:
     # Prioritize the daily UTC close (07:00 WIB), retaining 24 scheduled runs/day.
-    - cron: '7 0 * * *'
+    - cron: '5 0 * * *'
     - cron: '17 1-23 * * *'
 
 permissions:
