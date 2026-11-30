@@ -32840,6 +32840,14 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "XTENUSD.K",
+    "exchange": "K",
+    "symbol_on_exchange": "XTEN/USD",
+    "base_asset": "XTEN",
+    "quote_asset": "USD",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "LAPTOPUSD.K",
     "exchange": "K",
     "symbol_on_exchange": "LAPTOP/USD",
