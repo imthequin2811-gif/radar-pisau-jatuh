@@ -351,7 +351,7 @@ def collect(path=DEST, force=False):
     data["sourceCommit"] = os.environ.get("GITHUB_SHA")
     data["candidateBranch"] = os.environ.get("GITHUB_REF_NAME")
     data.update(schemaVersion=3, generatedAt=iso(now), asOf=iso(now), updateMode="github-polling",
-                pollMinutes=15, health="degraded" if errors else "ok",
+                pollMinutes=15, health="degraded" if (errors or warnings) else "ok",
                 errors=errors, warnings=warnings,
                 eodCutoff=max((a.get("lastDate") or "") for a in assets.values()),
                 notes=[
