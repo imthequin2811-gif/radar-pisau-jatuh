@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import HISTORY_START, SYMBOLS, UTC, coverage_time, daily_yahoo, parse_ndth, quote_yahoo, validate_row
+from collect import HISTORY_START, SYMBOLS, UTC, coverage_time, daily_yahoo, parse_ndth, quote_yahoo, rows_sha256, validate_row
 
 
 class R103MarketDataTests(unittest.TestCase):
@@ -21,6 +21,11 @@ class R103MarketDataTests(unittest.TestCase):
         self.assertEqual(HISTORY_START["TQQQ"], dt.date(2010, 2, 11))
         self.assertEqual(HISTORY_START["SQQQ"], dt.date(2010, 2, 11))
         self.assertEqual(HISTORY_START["META"], dt.date(2012, 5, 18))
+
+    def test_rows_checksum_is_deterministic_and_order_sensitive(self):
+        rows = [{"date": "2026-11-27", "open": 10, "high": 12, "low": 9, "close": 11}]
+        self.assertEqual(rows_sha256(rows), rows_sha256(rows))
+        self.assertNotEqual(rows_sha256(rows), rows_sha256(rows + [{"date": "2026-11-28"}]))
 
     def test_invalid_ohlc_rejected(self):
         with self.assertRaises(ValueError):
