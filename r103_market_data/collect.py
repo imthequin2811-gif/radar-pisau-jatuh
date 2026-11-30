@@ -136,7 +136,6 @@ def daily_yahoo(j, now, symbol, min_rows=300):
     timestamps = j.get("timestamp", [])
     adj_values = (j.get("indicators", {}).get("adjclose") or [{}])[0].get("adjclose") or []
     volumes = quotes.get("volume") or []
-
     dividend_by_day = {}
     for key, event in (j.get("events", {}).get("dividends") or {}).items():
         try:
@@ -148,33 +147,39 @@ def daily_yahoo(j, now, symbol, min_rows=300):
         ratio = _split_ratio(event)
         if ratio is not None and ratio > 0:
             split_by_day[_event_day(key, event, tz)] = ratio
-
-    rows = []
+    rows, rejected = [], []
     for i, stamp in enumerate(timestamps):
         day = dt.datetime.fromtimestamp(stamp, tz).date()
         if day < HISTORY_START.get(symbol, dt.date(2000, 1, 1)) or day > local_today:
             continue
         if day == local_today and not (day == session_start and now.timestamp() >= session_end + 300):
             continue
-        values = {k: quotes.get(k, [None] * len(timestamps))[i] for k in ("open", "high", "low", "close")}
-        if any(v is None for v in values.values()):
-            continue
-        adj = adj_values[i] if i < len(adj_values) else None
-        volume = volumes[i] if i < len(volumes) else None
-        row = {
-            "date": day.isoformat(),
-            **{k: round(float(v), 8) for k, v in values.items()},
-            "adj_close": round(float(adj), 8) if number(adj) and adj > 0 else None,
-            "volume": int(volume) if number(volume) and volume >= 0 else None,
-            "dividend": dividend_by_day.get(day.isoformat(), 0.0),
-            "split": split_by_day.get(day.isoformat(), 0.0),
-        }
-        rows.append(validate_row(row))
+        try:
+            values = {k: quotes.get(k, [None] * len(timestamps))[i] for k in ("open", "high", "low", "close")}
+            if any(v is None for v in values.values()):
+                rejected.append({"date": day.isoformat(), "reason": "missing OHLC"})
+                continue
+            adj = adj_values[i] if i < len(adj_values) else None
+            volume = volumes[i] if i < len(volumes) else None
+            row = {
+                "date": day.isoformat(),
+                **{k: round(float(v), 8) for k, v in values.items()},
+                "adj_close": round(float(adj), 8) if number(adj) and adj > 0 else None,
+                "volume": int(volume) if number(volume) and volume >= 0 else None,
+                "dividend": dividend_by_day.get(day.isoformat(), 0.0),
+                "split": split_by_day.get(day.isoformat(), 0.0),
+            }
+            rows.append(validate_row(row))
+        except (ValueError, TypeError, IndexError) as exc:
+            rejected.append({"date": day.isoformat(), "reason": str(exc)[:120]})
     rows = sorted({r["date"]: r for r in rows}.values(), key=lambda r: r["date"])
     if len(rows) < min_rows:
-        raise ValueError("Unexpectedly short Yahoo history; previous history retained")
-    return rows
-
+        raise ValueError("Unexpectedly short Yahoo history: raw=%d accepted=%d rejected=%d" %
+                         (len(timestamps), len(rows), len(rejected)))
+    return {"rows": rows, "audit": {"rawRows": len(timestamps), "acceptedRows": len(rows),
+                                    "rejectedRows": len(rejected), "rejectedExamples": rejected[:10],
+                                    "historyStartRequested": HISTORY_START.get(symbol, dt.date(2000, 1, 1)).isoformat(),
+                                    "timezone": str(tz), "providerSymbol": meta.get("symbol")}}
 
 def quote_yahoo(j, now):
     m = j["meta"]
@@ -193,48 +198,58 @@ def quote_yahoo(j, now):
 
 
 def parse_vix(text, now):
-    rows = []
+    rows, rejected = [], []
+    raw_count = 0
     for source in csv.DictReader(io.StringIO(text)):
-        day = dt.datetime.strptime(source["DATE"], "%m/%d/%Y").date()
-        if not dt.date(1990, 1, 1) <= day <= now.astimezone(NY).date():
-            continue
-        row = {"date": day.isoformat(), **{k.lower(): float(source[k]) for k in ("OPEN", "HIGH", "LOW", "CLOSE")}}
-        rows.append(validate_row(row))
+        raw_count += 1
+        try:
+            day = dt.datetime.strptime(source["DATE"], "%m/%d/%Y").date()
+            if not dt.date(1990, 1, 1) <= day <= now.astimezone(NY).date():
+                continue
+            row = {"date": day.isoformat(), **{k.lower(): float(source[k]) for k in ("OPEN", "HIGH", "LOW", "CLOSE")}}
+            rows.append(validate_row(row))
+        except (ValueError, TypeError, KeyError) as exc:
+            rejected.append({"date": source.get("DATE"), "reason": str(exc)[:120]})
     rows = sorted({r["date"]: r for r in rows}.values(), key=lambda r: r["date"])
     if len(rows) < 300:
         raise ValueError("Official Cboe VIX history unexpectedly short")
-    return rows
-
+    return {"rows": rows, "audit": {"rawRows": raw_count, "acceptedRows": len(rows),
+                                    "rejectedRows": len(rejected), "rejectedExamples": rejected[:10],
+                                    "provider": "Cboe VIX History CSV"}}
 
 def parse_ndth(text, now):
     if "Nasdaq 100 Stocks Above 200-Day Average" not in text:
         raise ValueError("NDTH source identity changed")
     local = now.astimezone(NY)
-    rows = []
+    rows, rejected = [], []
+    raw_count = 0
     for tr in re.findall(r"<tr\b.*?</tr>", text, re.S | re.I):
         cells = [html.unescape(re.sub("<[^>]+>", "", x)).strip()
                  for x in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", tr, re.S | re.I)]
         if len(cells) < 5:
             continue
+        raw_count += 1
         try:
             day = dt.datetime.strptime(cells[0], "%d %b %y").date()
-        except ValueError:
-            continue
-        if day > local.date() or (day == local.date() and local.hour < 18):
-            continue
-        row = {"date": day.isoformat(), **{k: float(cells[i + 1].replace(",", "")) for i, k in enumerate(("open", "high", "low", "close"))}}
-        rows.append(validate_row(row, breadth=True))
+            if day > local.date() or (day == local.date() and local.hour < 18):
+                continue
+            row = {"date": day.isoformat(), **{k: float(cells[i + 1].replace(",", "")) for i, k in enumerate(("open", "high", "low", "close"))}}
+            rows.append(validate_row(row, breadth=True))
+        except (ValueError, TypeError) as exc:
+            rejected.append({"date": cells[0], "reason": str(exc)[:120]})
     if not rows:
         raise ValueError("No completed NDTH daily observations found")
-    return sorted({r["date"]: r for r in rows}.values(), key=lambda r: r["date"])
-
+    return {"rows": sorted({r["date"]: r for r in rows}.values(), key=lambda r: r["date"]),
+            "audit": {"rawRows": raw_count, "acceptedRows": len(rows),
+                      "rejectedRows": len(rejected), "rejectedExamples": rejected[:10],
+                      "provider": "EODData INDEX:NDTH; EOD only"}}
 
 def fetch_history(symbol, now):
     if symbol == "NDTH":
         return parse_ndth(download(NDTH_URL), now)
     if symbol == "VIX":
         return parse_vix(download(VIX_URL), now)
-    return daily_yahoo(yahoo(SYMBOLS[symbol], "1d", "max"), now, symbol)
+    return daily_yahoo(yahoo(SYMBOLS[symbol], "1d", "10y"), now, symbol)
 
 
 def collect(path=DEST, force=False):
@@ -243,6 +258,7 @@ def collect(path=DEST, force=False):
     assets = data["assets"]
     jobs = {}
     errors = []
+    warnings = []
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
         for symbol, asset in assets.items():
             last = asset.get("historyFetchedAt")
@@ -256,24 +272,33 @@ def collect(path=DEST, force=False):
             asset = assets[symbol]
             asset[kind + "AttemptAt"] = iso(now)
             try:
-                result = future.result()
+                result_payload = future.result()
                 if kind == "history":
+                    if not isinstance(result_payload, dict) or "rows" not in result_payload:
+                        raise ValueError("History response missing rows/audit envelope")
+                    result = result_payload["rows"]
+                    audit = result_payload.get("audit", {})
                     if not result:
                         raise ValueError("Empty history rejected")
                     previous = asset.get("rows", [])
                     previous_first = asset.get("firstDate") or (previous[0]["date"] if previous else "")
                     previous_last = asset.get("lastDate") or (previous[-1]["date"] if previous else "")
-                    if previous and (result[-1]["date"] < previous_last or result[0]["date"] > previous_first):
-                        raise ValueError("Provider history regressed or start moved forward; previous data retained")
                     if symbol == "NDTH":
+                        # NDTH page is incremental; merge first, then check archive coverage.
                         merged = {r["date"]: r for r in previous}
                         merged.update({r["date"]: r for r in result})
                         result = sorted(merged.values(), key=lambda r: r["date"])
+                    if previous and (result[-1]["date"] < previous_last or result[0]["date"] > previous_first):
+                        raise ValueError("Provider history regressed or start moved forward; previous data retained")
                     asset["rows"] = result
+                    audit["archiveRows"] = len(result)
+                    asset["historyAudit"] = audit
                     asset.update(firstDate=result[0]["date"], lastDate=result[-1]["date"],
                                  retrievedAt=iso(now), historyFetchedAt=iso(now),
-                                 status="ready" if len(result) >= 300 else "partial")
+                                 status="partial" if audit.get("rejectedRows", 0) else "ready")
                     asset["dataThroughAt"] = coverage_time(result[-1]["date"], now)
+                    if audit.get("rejectedRows", 0):
+                        warnings.append(symbol + ": rejected " + str(audit["rejectedRows"]) + " invalid source rows; valid rows retained")
                     if symbol == "NDTH":
                         asset["latestQuote"] = {"price": result[-1]["close"], "asOf": None,
                                                 "sessionDate": result[-1]["date"], "mode": "EOD",
@@ -290,7 +315,8 @@ def collect(path=DEST, force=False):
 
     data.update(schemaVersion=3, generatedAt=iso(now), asOf=iso(now), updateMode="github-polling",
                 pollMinutes=15, health="degraded" if errors else "ok",
-                errors=errors, eodCutoff=max((a.get("lastDate") or "") for a in assets.values()),
+                errors=errors, warnings=warnings,
+                eodCutoff=max((a.get("lastDate") or "") for a in assets.values()),
                 notes=[
                     "R103 candidate only; no live trading or broker order path.",
                     "EOD OHLC remains separate from timestamped quotes.",
@@ -310,6 +336,8 @@ def collect(path=DEST, force=False):
               "quote_status", asset.get("quoteFetchStatus"), "mapping", asset.get("mappingStatus"))
     for error in errors:
         print("SOURCE ERROR:", error)
+    for warning in warnings:
+        print("SOURCE WARNING:", warning)
     return data
 
 
