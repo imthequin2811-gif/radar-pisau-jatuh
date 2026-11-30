@@ -50,13 +50,15 @@ class R103MarketDataTests(unittest.TestCase):
                 "splits": {str(t1): {"date": t1, "numerator": 2, "denominator": 1}},
             },
         }
-        rows = daily_yahoo(payload, dt.datetime(2024, 1, 4, 22, tzinfo=UTC), "TQQQ", min_rows=1)
+        result = daily_yahoo(payload, dt.datetime(2024, 1, 4, 22, tzinfo=UTC), "TQQQ", min_rows=1)
+        rows = result["rows"]
         self.assertEqual(len(rows), 2)
         self.assertEqual(rows[0]["close"], 11.0)
         self.assertEqual(rows[0]["adj_close"], 10.5)
         self.assertEqual(rows[0]["volume"], 1000)
         self.assertEqual(rows[0]["split"], 2.0)
         self.assertEqual(rows[1]["dividend"], 0.1)
+        self.assertEqual(result["audit"]["rejectedRows"], 0)
 
     def test_current_session_daily_bar_is_not_final(self):
         t1 = int(dt.datetime(2024, 1, 2, 5, tzinfo=UTC).timestamp())
@@ -68,8 +70,8 @@ class R103MarketDataTests(unittest.TestCase):
             "indicators": {"quote": [{"open": [10.0, 11.0], "high": [12.0, 13.0], "low": [9.0, 10.0],
                                       "close": [11.0, 12.0], "volume": [1000, 2000]}]},
         }
-        rows = daily_yahoo(payload, dt.datetime(2024, 1, 3, 16, tzinfo=UTC), "TQQQ", min_rows=1)
-        self.assertEqual([r["date"] for r in rows], ["2024-01-02"])
+        result = daily_yahoo(payload, dt.datetime(2024, 1, 3, 16, tzinfo=UTC), "TQQQ", min_rows=1)
+        self.assertEqual([r["date"] for r in result["rows"]], ["2024-01-02"])
 
     def test_quote_does_not_claim_verified_realtime(self):
         now = dt.datetime(2026, 11, 17, tzinfo=UTC)
@@ -96,8 +98,8 @@ class R103MarketDataTests(unittest.TestCase):
                 "<tr><td>13 Nov 26</td><td>54</td><td>56</td><td>52</td><td>55</td></tr></table>")
         during = dt.datetime(2026, 11, 16, 19, tzinfo=UTC)
         after = dt.datetime(2026, 11, 17, 1, tzinfo=UTC)
-        self.assertEqual(parse_ndth(page, during)[-1]["date"], "2026-11-13")
-        self.assertEqual(parse_ndth(page, after)[-1]["date"], "2026-11-16")
+        self.assertEqual(parse_ndth(page, during)["rows"][-1]["date"], "2026-11-13")
+        self.assertEqual(parse_ndth(page, after)["rows"][-1]["date"], "2026-11-16")
 
 
 if __name__ == "__main__":
