@@ -147,7 +147,7 @@ def daily_yahoo(j, now, symbol, min_rows=300):
         ratio = _split_ratio(event)
         if ratio is not None and ratio > 0:
             split_by_day[_event_day(key, event, tz)] = ratio
-    rows, rejected = [], []
+    rows, rejected, empty_nontrading = [], [], []
     for i, stamp in enumerate(timestamps):
         day = dt.datetime.fromtimestamp(stamp, tz).date()
         if day < HISTORY_START.get(symbol, dt.date(2000, 1, 1)) or day > local_today:
@@ -157,7 +157,10 @@ def daily_yahoo(j, now, symbol, min_rows=300):
         try:
             values = {k: quotes.get(k, [None] * len(timestamps))[i] for k in ("open", "high", "low", "close")}
             if any(v is None for v in values.values()):
-                rejected.append({"date": day.isoformat(), "reason": "missing OHLC"})
+                if all(v is None for v in values.values()) and day.weekday() >= 5:
+                    empty_nontrading.append(day.isoformat())
+                else:
+                    rejected.append({"date": day.isoformat(), "reason": "missing OHLC"})
                 continue
             adj = adj_values[i] if i < len(adj_values) else None
             volume = volumes[i] if i < len(volumes) else None
@@ -178,6 +181,8 @@ def daily_yahoo(j, now, symbol, min_rows=300):
                          (len(timestamps), len(rows), len(rejected)))
     return {"rows": rows, "audit": {"rawRows": len(timestamps), "acceptedRows": len(rows),
                                     "rejectedRows": len(rejected), "rejectedExamples": rejected[:10],
+                                    "emptyNonTradingRows": len(empty_nontrading),
+                                    "emptyNonTradingExamples": empty_nontrading[:10],
                                     "historyStartRequested": HISTORY_START.get(symbol, dt.date(2000, 1, 1)).isoformat(),
                                     "timezone": str(tz), "providerSymbol": meta.get("symbol")}}
 
@@ -231,12 +236,15 @@ def parse_ndth(text, now):
         raw_count += 1
         try:
             day = dt.datetime.strptime(cells[0], "%d %b %y").date()
-            if day > local.date() or (day == local.date() and local.hour < 18):
-                continue
+        except ValueError:
+            continue  # EODData footer/summary rows are not dated observations.
+        if day > local.date() or (day == local.date() and local.hour < 18):
+            continue
+        try:
             row = {"date": day.isoformat(), **{k: float(cells[i + 1].replace(",", "")) for i, k in enumerate(("open", "high", "low", "close"))}}
             rows.append(validate_row(row, breadth=True))
         except (ValueError, TypeError) as exc:
-            rejected.append({"date": cells[0], "reason": str(exc)[:120]})
+            rejected.append({"date": day.isoformat(), "reason": str(exc)[:120]})
     if not rows:
         raise ValueError("No completed NDTH daily observations found")
     return {"rows": sorted({r["date"]: r for r in rows}.values(), key=lambda r: r["date"]),
@@ -299,12 +307,14 @@ def collect(path=DEST, force=False):
                     asset["dataThroughAt"] = coverage_time(result[-1]["date"], now)
                     if audit.get("rejectedRows", 0):
                         warnings.append(symbol + ": rejected " + str(audit["rejectedRows"]) + " invalid source rows; valid rows retained")
+                    if audit.get("emptyNonTradingRows", 0):
+                        asset["historyAudit"]["emptyNonTradingNote"] = "All-NULL weekend placeholders excluded; not counted as missing trading sessions."
                     if symbol == "NDTH":
                         asset["latestQuote"] = {"price": result[-1]["close"], "asOf": None,
                                                 "sessionDate": result[-1]["date"], "mode": "EOD",
                                                 "source": asset["source"], "liveVerified": False}
                 else:
-                    asset["latestQuote"] = result
+                    asset["latestQuote"] = result_payload
                 asset[kind + "FetchStatus"] = "OK"
                 asset.pop(kind + "Error", None)
             except Exception as exc:
