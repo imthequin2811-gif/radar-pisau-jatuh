@@ -1,0 +1,47 @@
+name: R103 STEP 02 — candidate market data recovery
+
+on:
+  push:
+    branches:
+      - r103-step02-market-data-candidate
+    paths:
+      - 'r103_market_data/**'
+      - 'data/r103_market_data/market-data.json'
+      - '.github/workflows/r103_market_data_candidate.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: r103-market-data-candidate
+  cancel-in-progress: false
+
+jobs:
+  recover:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Unit tests — source and adjustment safety
+        run: python -m unittest discover -s r103_market_data -p 'test_*.py'
+      - name: Fetch actual EOD history and timestamped quotes
+        run: python r103_market_data/collect.py --force-history
+      - name: Commit candidate data only to candidate branch
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/r103_market_data/market-data.json
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "R103 candidate: recover market data sources"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin "$GITHUB_REF_NAME" && git push origin "HEAD:$GITHUB_REF_NAME"; then exit 0; fi
+            sleep "$((attempt * 3))"
+          done
+          exit 1
