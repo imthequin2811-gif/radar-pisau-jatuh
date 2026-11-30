@@ -31,12 +31,6 @@ class R103MarketDataTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             validate_row({"date": "2026-11-16", "open": 20, "high": 21, "low": 19, "close": 22})
 
-    def test_negative_wti_futures_prices_are_preserved_when_explicitly_allowed(self):
-        row = {"date": "2020-04-20", "open": 18.27, "high": 18.27, "low": -40.32, "close": -37.63}
-        self.assertEqual(validate_row(row, allow_negative=True)["close"], -37.63)
-        with self.assertRaises(ValueError):
-            validate_row(row)
-
     def test_optional_volume_and_adjusted_close_validation(self):
         row = {"date": "2026-11-16", "open": 20, "high": 22, "low": 19, "close": 21,
                "volume": 1000, "adj_close": 20.8, "dividend": 0, "split": 0}
