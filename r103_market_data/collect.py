@@ -330,7 +330,9 @@ def collect(path=DEST, force=False):
     temp.write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     temp.replace(path)
     for symbol, asset in assets.items():
-        quote = asset.get("latestQuote") or {}
+        quote = asset.get("latestQuote")
+        if not isinstance(quote, dict):
+            quote = {}
         print(symbol, "EOD", asset.get("lastDate"), "rows", len(asset.get("rows", [])),
               "quote", quote.get("price"), "history", asset.get("historyFetchStatus"),
               "quote_status", asset.get("quoteFetchStatus"), "mapping", asset.get("mappingStatus"))
