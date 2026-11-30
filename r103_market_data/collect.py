@@ -11,6 +11,8 @@ import datetime as dt
 import html
 import io
 import json
+import hashlib
+import os
 import math
 from pathlib import Path
 import re
@@ -72,6 +74,11 @@ def yahoo(symbol, interval, range_):
 
 def number(v):
     return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+
+
+def rows_sha256(rows):
+    canonical = json.dumps(rows, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(canonical).hexdigest()
 
 
 def coverage_time(last_date, now):
@@ -323,6 +330,14 @@ def collect(path=DEST, force=False):
                 errors.append(symbol + "/" + kind + ": " + str(exc))
                 # Preserve prior rows and timestamps on every failed refresh.
 
+    checksum_manifest = {}
+    for symbol, asset in assets.items():
+        digest = rows_sha256(asset.get("rows", []))
+        asset["rowsSha256"] = digest
+        checksum_manifest[symbol] = digest
+    data["checksumManifest"] = checksum_manifest
+    data["sourceCommit"] = os.environ.get("GITHUB_SHA")
+    data["candidateBranch"] = os.environ.get("GITHUB_REF_NAME")
     data.update(schemaVersion=3, generatedAt=iso(now), asOf=iso(now), updateMode="github-polling",
                 pollMinutes=15, health="degraded" if errors else "ok",
                 errors=errors, warnings=warnings,
