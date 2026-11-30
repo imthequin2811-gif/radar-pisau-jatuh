@@ -32,6 +32,8 @@ SYMBOLS = {
     "CL1!": "CL=F", "BRN1!": "BZ=F", "NG1!": "NG=F",
     "META": "META", "VIX": "^VIX", "DXY": "DX-Y.NYB",
 }
+FUTURES = {"GC1!", "SI1!", "HG1!", "CL1!", "BRN1!", "NG1!"}
+KNOWN_MARKET_HOLIDAYS = {"2023-11-23", "2025-05-26", "2025-06-19", "2025-07-04"}
 HISTORY_START = {
     "TQQQ": dt.date(2010, 2, 11), "SQQQ": dt.date(2010, 2, 11),
     "GC1!": dt.date(2000, 1, 1), "SI1!": dt.date(2000, 1, 1),
@@ -89,10 +91,12 @@ def coverage_time(last_date, now):
     return iso(min(now, boundary))
 
 
-def validate_row(r, breadth=False):
+def validate_row(r, breadth=False, allow_negative=False):
     dt.date.fromisoformat(r["date"])
-    if not all(number(r.get(k)) and r[k] > 0 for k in ("open", "high", "low", "close")):
+    if not all(number(r.get(k)) for k in ("open", "high", "low", "close")):
         raise ValueError("Invalid OHLC")
+    if not allow_negative and any(r[k] <= 0 for k in ("open", "high", "low", "close")):
+        raise ValueError("Non-positive OHLC outside an instrument allowing negative prices")
     if r["high"] + 1e-8 < max(r["open"], r["close"], r["low"]):
         raise ValueError("High below Open/Close/Low")
     if r["low"] - 1e-8 > min(r["open"], r["close"], r["high"]):
@@ -154,7 +158,7 @@ def daily_yahoo(j, now, symbol, min_rows=300):
         ratio = _split_ratio(event)
         if ratio is not None and ratio > 0:
             split_by_day[_event_day(key, event, tz)] = ratio
-    rows, rejected, empty_nontrading = [], [], []
+    rows, rejected, empty_nontrading, known_holidays = [], [], [], []
     for i, stamp in enumerate(timestamps):
         day = dt.datetime.fromtimestamp(stamp, tz).date()
         if day < HISTORY_START.get(symbol, dt.date(2000, 1, 1)) or day > local_today:
@@ -166,6 +170,8 @@ def daily_yahoo(j, now, symbol, min_rows=300):
             if any(v is None for v in values.values()):
                 if all(v is None for v in values.values()) and day.weekday() >= 5:
                     empty_nontrading.append(day.isoformat())
+                elif all(v is None for v in values.values()) and day.isoformat() in KNOWN_MARKET_HOLIDAYS:
+                    known_holidays.append(day.isoformat())
                 else:
                     rejected.append({"date": day.isoformat(), "reason": "missing OHLC"})
                 continue
@@ -179,7 +185,7 @@ def daily_yahoo(j, now, symbol, min_rows=300):
                 "dividend": dividend_by_day.get(day.isoformat(), 0.0),
                 "split": split_by_day.get(day.isoformat(), 0.0),
             }
-            rows.append(validate_row(row))
+            rows.append(validate_row(row, allow_negative=symbol in FUTURES))
         except (ValueError, TypeError, IndexError) as exc:
             rejected.append({"date": day.isoformat(), "reason": str(exc)[:120]})
     rows = sorted({r["date"]: r for r in rows}.values(), key=lambda r: r["date"])
@@ -190,6 +196,8 @@ def daily_yahoo(j, now, symbol, min_rows=300):
                                     "rejectedRows": len(rejected), "rejectedExamples": rejected[:10],
                                     "emptyNonTradingRows": len(empty_nontrading),
                                     "emptyNonTradingExamples": empty_nontrading[:10],
+                                    "knownMarketHolidayRows": len(known_holidays),
+                                    "knownMarketHolidayExamples": known_holidays[:10],
                                     "historyStartRequested": HISTORY_START.get(symbol, dt.date(2000, 1, 1)).isoformat(),
                                     "timezone": str(tz), "providerSymbol": meta.get("symbol")}}
 
@@ -316,6 +324,8 @@ def collect(path=DEST, force=False):
                         warnings.append(symbol + ": rejected " + str(audit["rejectedRows"]) + " invalid source rows; valid rows retained")
                     if audit.get("emptyNonTradingRows", 0):
                         asset["historyAudit"]["emptyNonTradingNote"] = "All-NULL weekend placeholders excluded; not counted as missing trading sessions."
+                    if audit.get("knownMarketHolidayRows", 0):
+                        asset["historyAudit"]["knownMarketHolidayNote"] = "Known US market holiday placeholders excluded from missing-session count."
                     if symbol == "NDTH":
                         asset["latestQuote"] = {"price": result[-1]["close"], "asOf": None,
                                                 "sessionDate": result[-1]["date"], "mode": "EOD",
@@ -332,6 +342,8 @@ def collect(path=DEST, force=False):
 
     checksum_manifest = {}
     for symbol, asset in assets.items():
+        if symbol in FUTURES:
+            asset["allowNegativePrices"] = True
         digest = rows_sha256(asset.get("rows", []))
         asset["rowsSha256"] = digest
         checksum_manifest[symbol] = digest
