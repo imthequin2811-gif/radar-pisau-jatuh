@@ -211,9 +211,9 @@ def parse_ndth(text, now):
         raise ValueError("NDTH source identity changed")
     local = now.astimezone(NY)
     rows = []
-    for tr in re.findall(r"<tr\\b.*?</tr>", text, re.S | re.I):
+    for tr in re.findall(r"<tr\b.*?</tr>", text, re.S | re.I):
         cells = [html.unescape(re.sub("<[^>]+>", "", x)).strip()
-                 for x in re.findall(r"<t[dh]\\b[^>]*>(.*?)</t[dh]>", tr, re.S | re.I)]
+                 for x in re.findall(r"<t[dh]\b[^>]*>(.*?)</t[dh]>", tr, re.S | re.I)]
         if len(cells) < 5:
             continue
         try:
