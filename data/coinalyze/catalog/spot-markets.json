@@ -24440,6 +24440,14 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "BTC_ZARU.J",
+    "exchange": "J",
+    "symbol_on_exchange": "XBTZARU",
+    "base_asset": "BTC",
+    "quote_asset": "ZARU",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "BEATUSD.P",
     "exchange": "P",
     "symbol_on_exchange": "BEAT_USDT",
@@ -26816,6 +26824,22 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "MUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "M_USDT",
+    "base_asset": "M",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "NIGHTUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "NIGHT_USDT",
+    "base_asset": "NIGHT",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "NEXOUSD.A",
     "exchange": "A",
     "symbol_on_exchange": "NEXOUSDT",
@@ -28524,6 +28548,14 @@
     "exchange": "P",
     "symbol_on_exchange": "AVAX_USDT",
     "base_asset": "AVAX",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "TTWOBUSD.A",
+    "exchange": "A",
+    "symbol_on_exchange": "TTWOBUSDT",
+    "base_asset": "TTWOB",
     "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
@@ -45572,14 +45604,6 @@
     "exchange": "P",
     "symbol_on_exchange": "ASTEROIDETH_USDT",
     "base_asset": "ASTEROIDETH",
-    "quote_asset": "USDT",
-    "has_buy_sell_data": true
-  },
-  {
-    "symbol": "sKORUSDT.6",
-    "exchange": "6",
-    "symbol_on_exchange": "KORUSDT",
-    "base_asset": "KOR",
     "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
