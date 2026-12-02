@@ -4,13 +4,18 @@
   "canonical_documentation": "https://github.com/binance/binance-spot-api-docs",
   "legacy_documentation_url": "https://github.com/binance-exchange/binance-official-api-docs",
   "legacy_repository_status": "README redirects to the current official documentation repository",
+  "official_changelog_last_updated": "2026-11-30",
+  "documentation_checked_at": "2026-12-02",
   "current_repository": "imthequin2811-gif/radar-pisau-jatuh",
   "current_collector": "refresh_binance_spot.py",
   "current_builder": "build_radar.py",
+  "annual_36d_audit_script": "scripts/audit_annual_36d.py",
+  "annual_36d_audit_output": "data/radar/ANNUAL_36D_CALENDAR_AUDIT.csv",
   "current_workflow": ".github/workflows/main.yml",
   "market_data_endpoints": [
     "GET /api/v3/time",
-    "GET /api/v3/klines"
+    "GET /api/v3/klines",
+    "GET /api/v3/exchangeInfo (dynamic symbol/filters reference; not currently required by the daily collector)"
   ],
   "hosts": [
     "https://data-api.binance.vision",
@@ -24,6 +29,7 @@
     "BNBUSDT"
   ],
   "source_interval": "1d",
+  "source_timezone": "UTC",
   "documented_native_spot_kline_intervals": [
     "1s",
     "1m",
@@ -42,24 +48,47 @@
     "1w",
     "1M"
   ],
-  "status": {
-    "documentation_reference": "PASS",
-    "existing_collector_found": "PASS",
-    "scheduled_workflow_found": "PASS",
-    "recent_auto_update_observed": "PASS",
-    "native_tradingview_time_close_validation": "NOT_ESTABLISHED",
-    "automated_trading": "NOT_INCLUDED"
+  "timestamp_contract": {
+    "default_unit": "milliseconds",
+    "raw_kline_open_time": "response[0], inclusive start timestamp",
+    "raw_kline_close_time": "response[6], inclusive close timestamp",
+    "timeZone_default": "0 (UTC)",
+    "start_end_time_interpretation": "UTC regardless of timeZone",
+    "repository_csv_close_time": "exclusive next-day UTC boundary; raw inclusive closeTime plus 1 millisecond"
   },
-  "policy": "Read-only market data. No trading or account endpoints. Preserve existing source archives and strategy benchmarks.",
-  "checked_at": "2026-12-02",
-  "custom_native_intervals_not_native": [
+  "annual_36d_calendar": {
+    "status": "CUSTOM_DERIVED_CALENDAR",
+    "anchor": "January 1 00:00:00 UTC, reset every calendar year",
+    "bucket_days": 36,
+    "bucket_start_rule": "Jan 1 UTC + 36 * bucket_index days",
+    "bucket_end_rule": "min(bucket_start + 36 days, next Jan 1 UTC)",
+    "end_timestamp": "exclusive",
+    "source": "Binance Spot 1D OHLCV",
+    "full_bucket_closed_rule": "All 36 daily rows present and CLOSED",
+    "year_tail_rule": "5 days in common years; 6 days in leap years; mark YEAR_TAIL_PARTIAL and exclude from 36D indicators/strategy decisions",
+    "native_binance_interval": false,
+    "native_tradingview_equivalence": "NOT_ESTABLISHED",
+    "audit_is_ohlc_only": true
+  },
+  "custom_intervals_not_native": [
     "4D",
     "6D",
     "12D",
+    "18D",
     "24D",
     "36D",
     "48D",
     "96D"
   ],
-  "custom_native_intervals_note": "These intervals are not provided as native Binance Spot Klines. Current 4D/6D/12D/18D outputs are annual-anchored UTC derivations from 1D data."
+  "status": {
+    "documentation_reference": "PASS",
+    "existing_collector_found": "PASS",
+    "scheduled_workflow_found": "PASS",
+    "recent_auto_update_observed": "PASS",
+    "annual_36d_calendar_self_check": "PASS",
+    "annual_36d_ohlc_audit": "SCHEDULED_ON_BRANCH",
+    "native_tradingview_time_close_validation": "NOT_ESTABLISHED",
+    "automated_trading": "NOT_INCLUDED"
+  },
+  "policy": "Read-only market data. No trading or account endpoints. Preserve source archives and frozen strategy benchmarks."
 }
