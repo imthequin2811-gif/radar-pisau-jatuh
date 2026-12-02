@@ -1,0 +1,53 @@
+{
+  "provider": "Korea Investment & Securities Open API",
+  "status": "PROVISIONAL",
+  "branch": "integration/kis-market-data-readonly",
+  "integration_type": "read-only market-data adapter",
+  "upstream_repository": "https://github.com/koreainvestment/open-trading-api",
+  "official_portal": "https://apiportal.koreainvestment.com",
+  "endpoints": {
+    "token": "POST /oauth2/tokenP",
+    "overseas_daily_price": "GET /uapi/overseas-price/v1/quotations/dailyprice",
+    "transaction_id": "HHDFS76240000"
+  },
+  "supported_exchanges": [
+    "NAS",
+    "NYS",
+    "AMS"
+  ],
+  "default_symbol": "TQQQ",
+  "interval": "1D",
+  "request_parameters": {
+    "GUBN": "0",
+    "MODP": "1 by default; 0 when --unadjusted is supplied"
+  },
+  "credential_names": [
+    "KIS_APP_KEY",
+    "KIS_APP_SECRET"
+  ],
+  "credential_policy": "Environment variables or GitHub Actions Secrets only. Never commit credentials, tokens, account numbers, or token cache files.",
+  "permitted_scope": [
+    "daily OHLCV market quotations"
+  ],
+  "prohibited_scope": [
+    "orders",
+    "order amendments",
+    "order cancellations",
+    "account balances",
+    "positions",
+    "account information"
+  ],
+  "timestamp_limit": "Daily trading date only. Not a source for native intraday time/time_close or native 4D-96D candle boundary validation.",
+  "adjustment_limit": "MODP=1 requests KIS adjusted-price mode. Do not assume equivalence to total-return/dividend adjustment or another vendor's adjustment basis without validation.",
+  "archive_policy": "Write to a new output path by default; refuse overwrite unless --overwrite is explicitly supplied. Preserve frozen BTC/TQQQ archives.",
+  "promotion_gate": [
+    "Live API request succeeds using user-provided KIS credentials",
+    "Returned output2 schema and TQQQ symbol support confirmed",
+    "Pagination and requested date coverage verified",
+    "OHLCV integrity and duplicate-date checks pass",
+    "Adjustment basis compared against an independent source",
+    "At least 10 overlapping closed sessions checked against an independent vendor"
+  ],
+  "downstream_policy": "PROVISIONAL only. No automatic replacement of frozen source data or benchmark inputs.",
+  "registered_at_utc": "2026-12-02"
+}
