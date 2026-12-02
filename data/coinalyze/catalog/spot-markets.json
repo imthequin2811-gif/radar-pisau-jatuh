@@ -33800,6 +33800,22 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "TENCENTBUSD.A",
+    "exchange": "A",
+    "symbol_on_exchange": "TENCENTBUSDT",
+    "base_asset": "TENCENTB",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "MINIMAXBUSD.A",
+    "exchange": "A",
+    "symbol_on_exchange": "MINIMAXBUSDT",
+    "base_asset": "MINIMAXB",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "SPOT_GOAT_USDT.W",
     "exchange": "W",
     "symbol_on_exchange": "SPOT_GOAT_USDT",
@@ -33820,6 +33836,14 @@
     "exchange": "P",
     "symbol_on_exchange": "ACT_USDT",
     "base_asset": "ACT",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "ZHIPUBUSD.A",
+    "exchange": "A",
+    "symbol_on_exchange": "ZHIPUBUSDT",
+    "base_asset": "ZHIPUB",
     "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
