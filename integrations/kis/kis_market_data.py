@@ -367,7 +367,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--output",
         type=Path,
-        default=Path("data/kis/TQQQ_daily.csv"),
+        default=None,
         help="New archive path; existing files are protected unless --overwrite is set.",
     )
     parser.add_argument("--overwrite", action="store_true")
@@ -399,7 +399,8 @@ def main(argv: list[str] | None = None) -> int:
         if not metadata["complete_for_requested_start"]:
             metadata["status"] = "PROVISIONAL_PARTIAL"
         csv_path, meta_path = write_new_archive(
-            args.output, rows, metadata, overwrite=args.overwrite
+            args.output or (Path("data/kis") / f"{args.symbol.upper()}_daily.csv"),
+            rows, metadata, overwrite=args.overwrite
         )
         print(json.dumps({
             "status": metadata["status"],
