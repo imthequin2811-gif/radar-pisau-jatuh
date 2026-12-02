@@ -1,0 +1,75 @@
+{
+  "schema": "ANNUAL_36D_CALENDAR_AUDIT_V1",
+  "generated_from_repository": "imthequin2811-gif/radar-pisau-jatuh",
+  "source_commit": "e16a1c41c8b7b6491bc90f543051383c6fc2b3ce",
+  "source_commit_time_utc": "2026-12-02T06:19:29Z",
+  "calendar": {
+    "anchor": "January 1 00:00:00 UTC",
+    "period_days": 36,
+    "end_boundary": "exclusive",
+    "year_tail": "PARTIAL_YEAR; excluded from 36D indicators and signals"
+  },
+  "source_files": {
+    "BTCUSDT": {
+      "path": "data/binance/BTCUSDT_1D_source.csv",
+      "blob_sha": "a2c65763e6cf1cc84393c53c90a0f7d7c4bee945"
+    },
+    "ETHUSDT": {
+      "path": "data/binance/ETHUSDT_1D_source.csv",
+      "blob_sha": "cf83e8bbfa567587e4defc374cb2b266f9c7f1d1"
+    },
+    "SOLUSDT": {
+      "path": "data/binance/SOLUSDT_1D_source.csv",
+      "blob_sha": "545e00e719a02efb6e214c31655e7385c622aaca"
+    },
+    "BNBUSDT": {
+      "path": "data/binance/BNBUSDT_1D_source.csv",
+      "blob_sha": "2adbe33f63e1bbc755c1faf17620c0a2540c4019"
+    }
+  },
+  "symbols": {
+    "BTCUSDT": {
+      "sourceRows": 1004,
+      "first": "2024-03-04T00:00:00Z",
+      "last": "2026-12-02T00:00:00Z",
+      "lastStatus": "RUNNING",
+      "closedFull36D": 27,
+      "runningFull36D": 1,
+      "yearTailPartial": 2
+    },
+    "ETHUSDT": {
+      "sourceRows": 1004,
+      "first": "2024-03-04T00:00:00Z",
+      "last": "2026-12-02T00:00:00Z",
+      "lastStatus": "RUNNING",
+      "closedFull36D": 27,
+      "runningFull36D": 1,
+      "yearTailPartial": 2
+    },
+    "SOLUSDT": {
+      "sourceRows": 1004,
+      "first": "2024-03-04T00:00:00Z",
+      "last": "2026-12-02T00:00:00Z",
+      "lastStatus": "RUNNING",
+      "closedFull36D": 27,
+      "runningFull36D": 1,
+      "yearTailPartial": 2
+    },
+    "BNBUSDT": {
+      "sourceRows": 1004,
+      "first": "2024-03-04T00:00:00Z",
+      "last": "2026-12-02T00:00:00Z",
+      "lastStatus": "RUNNING",
+      "closedFull36D": 27,
+      "runningFull36D": 1,
+      "yearTailPartial": 2
+    }
+  },
+  "validation": {
+    "self_check": "PASS",
+    "ohlc_calendar_audit": "GENERATED_FROM_CURRENT_GITHUB_SOURCE",
+    "tradingview_native_equivalence": "NOT_ESTABLISHED",
+    "indicators_or_signals": "NOT_CALCULATED"
+  },
+  "row_count": 124
+}
