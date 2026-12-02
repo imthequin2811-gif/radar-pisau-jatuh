@@ -68,7 +68,18 @@
     "year_tail_rule": "5 days in common years; 6 days in leap years; mark YEAR_TAIL_PARTIAL and exclude from 36D indicators/strategy decisions",
     "native_binance_interval": false,
     "native_tradingview_equivalence": "NOT_ESTABLISHED",
-    "audit_is_ohlc_only": true
+    "audit_is_ohlc_only": true,
+    "audit_output_fields": [
+      "start_utc",
+      "start_unix_ms",
+      "end_exclusive_utc",
+      "end_exclusive_unix_ms",
+      "bucket_end_inclusive_unix_ms",
+      "last_daily_close_exclusive_utc",
+      "last_daily_close_exclusive_unix_ms",
+      "last_daily_close_inclusive_unix_ms"
+    ],
+    "timestamp_comparison_note": "Compare TradingView time to start_unix_ms and time_close to end_exclusive_unix_ms. The inclusive raw daily close is boundary minus 1 millisecond."
   },
   "custom_intervals_not_native": [
     "4D",
