@@ -42,7 +42,6 @@
     "1w",
     "1M"
   ],
-  "custom_native_intervals_supported_note": "The listed custom multi-day intervals are not Binance Spot native Kline intervals. Current 4D/6D/12D/18D outputs are annual-anchored UTC derivations from 1D data.",
   "status": {
     "documentation_reference": "PASS",
     "existing_collector_found": "PASS",
@@ -61,5 +60,6 @@
     "36D",
     "48D",
     "96D"
-  ]
+  ],
+  "custom_native_intervals_note": "These intervals are not provided as native Binance Spot Klines. Current 4D/6D/12D/18D outputs are annual-anchored UTC derivations from 1D data."
 }
