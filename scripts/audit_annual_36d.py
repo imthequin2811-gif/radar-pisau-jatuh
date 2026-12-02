@@ -22,8 +22,10 @@ UTC = timezone.utc
 
 COLUMNS = (
     "symbol", "calendar_year", "bucket_index", "bucket_type",
-    "start_utc", "end_exclusive_utc", "last_daily_open_utc",
-    "last_daily_close_exclusive_utc", "source_days", "expected_days",
+    "start_utc", "start_unix_ms", "end_exclusive_utc", "end_exclusive_unix_ms",
+    "bucket_end_inclusive_unix_ms", "last_daily_open_utc",
+    "last_daily_close_exclusive_utc", "last_daily_close_exclusive_unix_ms",
+    "last_daily_close_inclusive_unix_ms", "source_days", "expected_days",
     "is_full_36d", "status", "signal_eligible",
     "open", "high", "low", "close", "volume",
 )
@@ -38,6 +40,10 @@ def parse_utc(value: str) -> datetime:
 
 def iso_utc(value: datetime) -> str:
     return value.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def unix_ms(value: datetime) -> int:
+    return int(value.timestamp() * 1000)
 
 
 def read_daily(symbol: str) -> list[dict]:
@@ -147,15 +153,21 @@ def audit_symbol(symbol: str, daily: list[dict]) -> list[dict]:
                 status = "DATA_GAP_OR_INCOMPLETE"
             eligible = status == "CLOSED"
 
+        last_daily_close_exclusive = group[-1]["close_exclusive"]
         output.append({
             "symbol": symbol,
             "calendar_year": start.year,
             "bucket_index": bucket_index,
             "bucket_type": bucket_type,
             "start_utc": iso_utc(start),
+            "start_unix_ms": unix_ms(start),
             "end_exclusive_utc": iso_utc(end),
+            "end_exclusive_unix_ms": unix_ms(end),
+            "bucket_end_inclusive_unix_ms": unix_ms(end) - 1,
             "last_daily_open_utc": iso_utc(group[-1]["start"]),
-            "last_daily_close_exclusive_utc": iso_utc(group[-1]["close_exclusive"]),
+            "last_daily_close_exclusive_utc": iso_utc(last_daily_close_exclusive),
+            "last_daily_close_exclusive_unix_ms": unix_ms(last_daily_close_exclusive),
+            "last_daily_close_inclusive_unix_ms": unix_ms(last_daily_close_exclusive) - 1,
             "source_days": len(group),
             "expected_days": expected_days,
             "is_full_36d": str(full_36d).lower(),
