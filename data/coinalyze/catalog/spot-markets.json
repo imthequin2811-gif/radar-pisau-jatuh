@@ -39608,6 +39608,30 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "MONUSDC.A",
+    "exchange": "A",
+    "symbol_on_exchange": "MONUSDC",
+    "base_asset": "MON",
+    "quote_asset": "USDC",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "MONTRY.A",
+    "exchange": "A",
+    "symbol_on_exchange": "MONTRY",
+    "base_asset": "MON",
+    "quote_asset": "TRY",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "MONUSD.A",
+    "exchange": "A",
+    "symbol_on_exchange": "MONUSDT",
+    "base_asset": "MON",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "sVVVUSDT.7",
     "exchange": "7",
     "symbol_on_exchange": "sVVVUSDT",
