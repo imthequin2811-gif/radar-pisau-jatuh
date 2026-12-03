@@ -1,19 +1,21 @@
 {
   "version": "C002E",
-  "generated_utc": "2026-12-02T01:33:33.867838+00:00",
-  "latest_expected_session": "2026-12-01",
+  "generated_utc": "2026-12-03T01:52:58.695532+00:00",
+  "latest_expected_session": "2026-12-02",
   "assets": {
     "NDTH": {
       "rows": 2996,
       "first": "2015-01-02",
       "last": "2026-12-01",
-      "expected": 2241,
-      "missing": 0,
-      "missing_recent": [],
+      "expected": 2242,
+      "missing": 1,
+      "missing_recent": [
+        "2026-12-02"
+      ],
       "extra": 0,
-      "coverage_complete": true,
+      "coverage_complete": false,
       "calendar": "NASDAQ regular sessions, provider availability still needs audit",
-      "status": "COVERAGE_OK",
+      "status": "GAPS_OR_STALE",
       "type": "OHLC",
       "source": "https://raw.githubusercontent.com/imthequin2811-gif/radar-pisau-jatuh/main/data/tqqq_radar/market-data.json"
     },
