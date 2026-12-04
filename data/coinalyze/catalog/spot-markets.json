@@ -1736,6 +1736,30 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "ELAUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "ELA_USDT",
+    "base_asset": "ELA",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "MXUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "MX_USDT",
+    "base_asset": "MX",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "CAETHUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "CAETH_USDT",
+    "base_asset": "CAETH",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "IMXUSDC.A",
     "exchange": "A",
     "symbol_on_exchange": "IMXUSDC",
@@ -1973,6 +1997,14 @@
     "symbol_on_exchange": "BOBBOB-USD",
     "base_asset": "BOB",
     "quote_asset": "USD",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "PROUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "PRO_USDT",
+    "base_asset": "PRO",
+    "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
   {
@@ -6173,6 +6205,14 @@
     "symbol_on_exchange": "KNC/EUR",
     "base_asset": "KNC",
     "quote_asset": "EUR",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "CLAUDIAUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "CLAUDIA_USDT",
+    "base_asset": "CLAUDIA",
+    "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
   {
@@ -29976,6 +30016,14 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "HYPEUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "HYPE_USDT",
+    "base_asset": "HYPE",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "MUBIUSD.P",
     "exchange": "P",
     "symbol_on_exchange": "MUBI_USDT",
@@ -45952,6 +46000,14 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "GTUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "GT_USDT",
+    "base_asset": "GT",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "sBASEDUSDT.7",
     "exchange": "7",
     "symbol_on_exchange": "sBASEDUSDT",
@@ -47524,14 +47580,6 @@
     "exchange": "P",
     "symbol_on_exchange": "MIHAO_USDT",
     "base_asset": "MIHAO",
-    "quote_asset": "USDT",
-    "has_buy_sell_data": true
-  },
-  {
-    "symbol": "HYPEUSD.P",
-    "exchange": "P",
-    "symbol_on_exchange": "HYPE_USDT",
-    "base_asset": "HYPE",
     "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
