@@ -26240,14 +26240,6 @@
     "has_buy_sell_data": true
   },
   {
-    "symbol": "LPTUSD.P",
-    "exchange": "P",
-    "symbol_on_exchange": "LPT_USDT",
-    "base_asset": "LPT",
-    "quote_asset": "USDT",
-    "has_buy_sell_data": true
-  },
-  {
     "symbol": "ALPHAUSD.P",
     "exchange": "P",
     "symbol_on_exchange": "ALPHA_USDT",
@@ -31056,6 +31048,14 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "LPTUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "LPT_USDT",
+    "base_asset": "LPT",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "TRUMPSOLUSD.P",
     "exchange": "P",
     "symbol_on_exchange": "TRUMPSOL_USDT",
@@ -32476,6 +32476,14 @@
     "exchange": "A",
     "symbol_on_exchange": "MANTRAUSDT",
     "base_asset": "MANTRA",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "ZAMAUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "ZAMA_USDT",
+    "base_asset": "ZAMA",
     "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
@@ -38328,6 +38336,14 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "ATHUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "ATH_USDT",
+    "base_asset": "ATH",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "ALGOUSDC.K",
     "exchange": "K",
     "symbol_on_exchange": "ALGO/USDC",
@@ -42608,14 +42624,6 @@
     "has_buy_sell_data": true
   },
   {
-    "symbol": "SOPHUSD.P",
-    "exchange": "P",
-    "symbol_on_exchange": "SOPH_USDT",
-    "base_asset": "SOPH",
-    "quote_asset": "USDT",
-    "has_buy_sell_data": true
-  },
-  {
     "symbol": "BFUSDUSDC.A",
     "exchange": "A",
     "symbol_on_exchange": "BFUSDUSDC",
@@ -43877,6 +43885,14 @@
     "symbol_on_exchange": "SAPIEN-USD",
     "base_asset": "SAPIEN",
     "quote_asset": "USD",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "SOPHUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "SOPH_USDT",
+    "base_asset": "SOPH",
+    "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
   {
