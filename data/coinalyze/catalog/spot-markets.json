@@ -1536,14 +1536,6 @@
     "has_buy_sell_data": true
   },
   {
-    "symbol": "SNXXUSD.P",
-    "exchange": "P",
-    "symbol_on_exchange": "SNXX_USDT",
-    "base_asset": "SNXX",
-    "quote_asset": "USDT",
-    "has_buy_sell_data": true
-  },
-  {
     "symbol": "ENAUSD.A",
     "exchange": "A",
     "symbol_on_exchange": "ENAUSDT",
