@@ -19216,14 +19216,6 @@
     "has_buy_sell_data": true
   },
   {
-    "symbol": "sGAIBUSDT.6",
-    "exchange": "6",
-    "symbol_on_exchange": "GAIBUSDT",
-    "base_asset": "GAIB",
-    "quote_asset": "USDT",
-    "has_buy_sell_data": true
-  },
-  {
     "symbol": "BLUEEUR.K",
     "exchange": "K",
     "symbol_on_exchange": "BLUE/EUR",
@@ -23693,14 +23685,6 @@
     "symbol_on_exchange": "BELUSDT",
     "base_asset": "BEL",
     "quote_asset": "USDT",
-    "has_buy_sell_data": true
-  },
-  {
-    "symbol": "ZETACHAINUSD.C",
-    "exchange": "C",
-    "symbol_on_exchange": "ZETACHAIN-USD",
-    "base_asset": "ZETACHAIN",
-    "quote_asset": "USD",
     "has_buy_sell_data": true
   },
   {
@@ -31736,6 +31720,14 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "VERONAUSD.K",
+    "exchange": "K",
+    "symbol_on_exchange": "VERONA/USD",
+    "base_asset": "VERONA",
+    "quote_asset": "USD",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "MEMEROBUSD.P",
     "exchange": "P",
     "symbol_on_exchange": "MEMEROB_USDT",
@@ -36592,14 +36584,6 @@
     "has_buy_sell_data": true
   },
   {
-    "symbol": "sMAJORUSDT.6",
-    "exchange": "6",
-    "symbol_on_exchange": "MAJORUSDT",
-    "base_asset": "MAJOR",
-    "quote_asset": "USDT",
-    "has_buy_sell_data": true
-  },
-  {
     "symbol": "RIVEREUR.K",
     "exchange": "K",
     "symbol_on_exchange": "RIVER/EUR",
@@ -41389,6 +41373,14 @@
     "symbol_on_exchange": "POLEUR",
     "base_asset": "POL",
     "quote_asset": "EUR",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "ANTSUSD.K",
+    "exchange": "K",
+    "symbol_on_exchange": "ANTS/USD",
+    "base_asset": "ANTS",
+    "quote_asset": "USD",
     "has_buy_sell_data": true
   },
   {
@@ -46612,14 +46604,6 @@
     "exchange": "A",
     "symbol_on_exchange": "QNTBUSDT",
     "base_asset": "QNTB",
-    "quote_asset": "USDT",
-    "has_buy_sell_data": true
-  },
-  {
-    "symbol": "SNXXBUSD.A",
-    "exchange": "A",
-    "symbol_on_exchange": "SNXXBUSDT",
-    "base_asset": "SNXXB",
     "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
