@@ -29428,6 +29428,20 @@
     "has_ohlcv_data": true
   },
   {
+    "symbol": "DAMDUSDT_PERP.4",
+    "exchange": "4",
+    "symbol_on_exchange": "DAMD-USDT",
+    "base_asset": "DAMD",
+    "quote_asset": "USDT",
+    "expire_at": null,
+    "has_buy_sell_data": true,
+    "is_perpetual": true,
+    "margined": "STABLE",
+    "oi_lq_vol_denominated_in": "BASE_ASSET",
+    "has_long_short_ratio_data": false,
+    "has_ohlcv_data": true
+  },
+  {
     "symbol": "NVDA.X",
     "exchange": "X",
     "symbol_on_exchange": "xyz:NVDA",
@@ -32368,6 +32382,20 @@
     "has_ohlcv_data": true
   },
   {
+    "symbol": "ANDDUSDT_PERP.4",
+    "exchange": "4",
+    "symbol_on_exchange": "ANDD-USDT",
+    "base_asset": "ANDD",
+    "quote_asset": "USDT",
+    "expire_at": null,
+    "has_buy_sell_data": true,
+    "is_perpetual": true,
+    "margined": "STABLE",
+    "oi_lq_vol_denominated_in": "BASE_ASSET",
+    "has_long_short_ratio_data": false,
+    "has_ohlcv_data": true
+  },
+  {
     "symbol": "COTI_USDT.Y",
     "exchange": "Y",
     "symbol_on_exchange": "COTI_USDT",
@@ -32518,20 +32546,6 @@
     "is_perpetual": true,
     "margined": "STABLE",
     "oi_lq_vol_denominated_in": "BASE_ASSET",
-    "has_long_short_ratio_data": false,
-    "has_ohlcv_data": true
-  },
-  {
-    "symbol": "BTC-9DEC26.2",
-    "exchange": "2",
-    "symbol_on_exchange": "BTC-9DEC26",
-    "base_asset": "BTC",
-    "quote_asset": "USD",
-    "expire_at": 1796803200000,
-    "has_buy_sell_data": true,
-    "is_perpetual": false,
-    "margined": "COIN",
-    "oi_lq_vol_denominated_in": "QUOTE_ASSET",
     "has_long_short_ratio_data": false,
     "has_ohlcv_data": true
   },
@@ -35252,20 +35266,6 @@
     "has_ohlcv_data": true
   },
   {
-    "symbol": "ff_xbtusd_261209.K",
-    "exchange": "K",
-    "symbol_on_exchange": "ff_xbtusd_261209",
-    "base_asset": "BTC",
-    "quote_asset": "USD",
-    "expire_at": 1796803200000,
-    "has_buy_sell_data": true,
-    "is_perpetual": false,
-    "margined": "STABLE",
-    "oi_lq_vol_denominated_in": "BASE_ASSET",
-    "has_long_short_ratio_data": false,
-    "has_ohlcv_data": true
-  },
-  {
     "symbol": "RAYUSDT_PERP.3",
     "exchange": "3",
     "symbol_on_exchange": "RAY-USDT-SWAP",
@@ -37744,6 +37744,20 @@
     "has_ohlcv_data": true
   },
   {
+    "symbol": "SNXXUSDT_PERP.4",
+    "exchange": "4",
+    "symbol_on_exchange": "SNXX-USDT",
+    "base_asset": "SNXX",
+    "quote_asset": "USDT",
+    "expire_at": null,
+    "has_buy_sell_data": true,
+    "is_perpetual": true,
+    "margined": "STABLE",
+    "oi_lq_vol_denominated_in": "BASE_ASSET",
+    "has_long_short_ratio_data": false,
+    "has_ohlcv_data": true
+  },
+  {
     "symbol": "MVLL_USDT.Y",
     "exchange": "Y",
     "symbol_on_exchange": "MVLL_USDT",
@@ -38962,10 +38976,10 @@
     "has_ohlcv_data": true
   },
   {
-    "symbol": "ZBCN_USDT.Y",
+    "symbol": "OGN_USDT.Y",
     "exchange": "Y",
-    "symbol_on_exchange": "ZBCN_USDT",
-    "base_asset": "ZBCN",
+    "symbol_on_exchange": "OGN_USDT",
+    "base_asset": "OGN",
     "quote_asset": "USDT",
     "expire_at": null,
     "has_buy_sell_data": true,
@@ -38976,10 +38990,10 @@
     "has_ohlcv_data": true
   },
   {
-    "symbol": "OGN_USDT.Y",
+    "symbol": "ZBCN_USDT.Y",
     "exchange": "Y",
-    "symbol_on_exchange": "OGN_USDT",
-    "base_asset": "OGN",
+    "symbol_on_exchange": "ZBCN_USDT",
+    "base_asset": "ZBCN",
     "quote_asset": "USDT",
     "expire_at": null,
     "has_buy_sell_data": true,
@@ -40222,6 +40236,20 @@
     "has_ohlcv_data": true
   },
   {
+    "symbol": "ETH_USDC-13DEC26.2",
+    "exchange": "2",
+    "symbol_on_exchange": "ETH_USDC-13DEC26",
+    "base_asset": "ETH",
+    "quote_asset": "USDC",
+    "expire_at": 1797148800000,
+    "has_buy_sell_data": true,
+    "is_perpetual": false,
+    "margined": "STABLE",
+    "oi_lq_vol_denominated_in": "BASE_ASSET",
+    "has_long_short_ratio_data": false,
+    "has_ohlcv_data": true
+  },
+  {
     "symbol": "MELIUSDT_PERP.3",
     "exchange": "3",
     "symbol_on_exchange": "MELI-USDT-SWAP",
@@ -40342,20 +40370,6 @@
     "expire_at": null,
     "has_buy_sell_data": true,
     "is_perpetual": true,
-    "margined": "STABLE",
-    "oi_lq_vol_denominated_in": "BASE_ASSET",
-    "has_long_short_ratio_data": false,
-    "has_ohlcv_data": true
-  },
-  {
-    "symbol": "ff_ethusd_261209.K",
-    "exchange": "K",
-    "symbol_on_exchange": "ff_ethusd_261209",
-    "base_asset": "ETH",
-    "quote_asset": "USD",
-    "expire_at": 1796803200000,
-    "has_buy_sell_data": true,
-    "is_perpetual": false,
     "margined": "STABLE",
     "oi_lq_vol_denominated_in": "BASE_ASSET",
     "has_long_short_ratio_data": false,
@@ -40880,11 +40894,11 @@
     "has_ohlcv_data": true
   },
   {
-    "symbol": "DNAUSDT_PERP.3",
-    "exchange": "3",
-    "symbol_on_exchange": "DNA-USDT-SWAP",
-    "base_asset": "DNA",
-    "quote_asset": "USDT",
+    "symbol": "MORPHO.H",
+    "exchange": "H",
+    "symbol_on_exchange": "MORPHO",
+    "base_asset": "MORPHO",
+    "quote_asset": "USDC",
     "expire_at": null,
     "has_buy_sell_data": true,
     "is_perpetual": true,
@@ -40894,11 +40908,11 @@
     "has_ohlcv_data": true
   },
   {
-    "symbol": "MORPHO.H",
-    "exchange": "H",
-    "symbol_on_exchange": "MORPHO",
-    "base_asset": "MORPHO",
-    "quote_asset": "USDC",
+    "symbol": "DNAUSDT_PERP.3",
+    "exchange": "3",
+    "symbol_on_exchange": "DNA-USDT-SWAP",
+    "base_asset": "DNA",
+    "quote_asset": "USDT",
     "expire_at": null,
     "has_buy_sell_data": true,
     "is_perpetual": true,
@@ -40941,6 +40955,20 @@
     "symbol_on_exchange": "BASED1-PERP",
     "base_asset": "BASED",
     "quote_asset": "USDC",
+    "expire_at": null,
+    "has_buy_sell_data": true,
+    "is_perpetual": true,
+    "margined": "STABLE",
+    "oi_lq_vol_denominated_in": "BASE_ASSET",
+    "has_long_short_ratio_data": false,
+    "has_ohlcv_data": true
+  },
+  {
+    "symbol": "RBLXUSDT_PERP.4",
+    "exchange": "4",
+    "symbol_on_exchange": "RBLX-USDT",
+    "base_asset": "RBLX",
+    "quote_asset": "USDT",
     "expire_at": null,
     "has_buy_sell_data": true,
     "is_perpetual": true,
@@ -42378,6 +42406,20 @@
     "has_ohlcv_data": true
   },
   {
+    "symbol": "BTC_USDC-13DEC26.2",
+    "exchange": "2",
+    "symbol_on_exchange": "BTC_USDC-13DEC26",
+    "base_asset": "BTC",
+    "quote_asset": "USDC",
+    "expire_at": 1797148800000,
+    "has_buy_sell_data": true,
+    "is_perpetual": false,
+    "margined": "STABLE",
+    "oi_lq_vol_denominated_in": "BASE_ASSET",
+    "has_long_short_ratio_data": false,
+    "has_ohlcv_data": true
+  },
+  {
     "symbol": "ADAUSDT_PERP.F",
     "exchange": "F",
     "symbol_on_exchange": "ADAF0:USTF0",
@@ -43750,20 +43792,6 @@
     "has_ohlcv_data": true
   },
   {
-    "symbol": "BTC_USDC-9DEC26.2",
-    "exchange": "2",
-    "symbol_on_exchange": "BTC_USDC-9DEC26",
-    "base_asset": "BTC",
-    "quote_asset": "USDC",
-    "expire_at": 1796803200000,
-    "has_buy_sell_data": true,
-    "is_perpetual": false,
-    "margined": "STABLE",
-    "oi_lq_vol_denominated_in": "BASE_ASSET",
-    "has_long_short_ratio_data": false,
-    "has_ohlcv_data": true
-  },
-  {
     "symbol": "AXTIUSDT.S",
     "exchange": "S",
     "symbol_on_exchange": "AXTIUSDT",
@@ -44920,20 +44948,6 @@
     "expire_at": null,
     "has_buy_sell_data": true,
     "is_perpetual": true,
-    "margined": "STABLE",
-    "oi_lq_vol_denominated_in": "BASE_ASSET",
-    "has_long_short_ratio_data": false,
-    "has_ohlcv_data": true
-  },
-  {
-    "symbol": "SOL_USDC-9DEC26.2",
-    "exchange": "2",
-    "symbol_on_exchange": "SOL_USDC-9DEC26",
-    "base_asset": "SOL",
-    "quote_asset": "USDC",
-    "expire_at": 1796803200000,
-    "has_buy_sell_data": true,
-    "is_perpetual": false,
     "margined": "STABLE",
     "oi_lq_vol_denominated_in": "BASE_ASSET",
     "has_long_short_ratio_data": false,
@@ -56434,6 +56448,20 @@
     "has_ohlcv_data": true
   },
   {
+    "symbol": "BTC-13DEC26.2",
+    "exchange": "2",
+    "symbol_on_exchange": "BTC-13DEC26",
+    "base_asset": "BTC",
+    "quote_asset": "USD",
+    "expire_at": 1797148800000,
+    "has_buy_sell_data": true,
+    "is_perpetual": false,
+    "margined": "COIN",
+    "oi_lq_vol_denominated_in": "QUOTE_ASSET",
+    "has_long_short_ratio_data": false,
+    "has_ohlcv_data": true
+  },
+  {
     "symbol": "WTIOIL_USDC-PERP.2",
     "exchange": "2",
     "symbol_on_exchange": "WTIOIL_USDC-PERPETUAL",
@@ -56812,20 +56840,6 @@
     "has_ohlcv_data": true
   },
   {
-    "symbol": "TRX_USDC-9DEC26.2",
-    "exchange": "2",
-    "symbol_on_exchange": "TRX_USDC-9DEC26",
-    "base_asset": "TRX",
-    "quote_asset": "USDC",
-    "expire_at": 1796803200000,
-    "has_buy_sell_data": true,
-    "is_perpetual": false,
-    "margined": "STABLE",
-    "oi_lq_vol_denominated_in": "BASE_ASSET",
-    "has_long_short_ratio_data": false,
-    "has_ohlcv_data": true
-  },
-  {
     "symbol": "BASED1_USDC-PERP.2",
     "exchange": "2",
     "symbol_on_exchange": "BASED1_USDC-PERPETUAL",
@@ -57002,20 +57016,6 @@
     "expire_at": null,
     "has_buy_sell_data": true,
     "is_perpetual": true,
-    "margined": "STABLE",
-    "oi_lq_vol_denominated_in": "BASE_ASSET",
-    "has_long_short_ratio_data": false,
-    "has_ohlcv_data": true
-  },
-  {
-    "symbol": "ETH_USDC-9DEC26.2",
-    "exchange": "2",
-    "symbol_on_exchange": "ETH_USDC-9DEC26",
-    "base_asset": "ETH",
-    "quote_asset": "USDC",
-    "expire_at": 1796803200000,
-    "has_buy_sell_data": true,
-    "is_perpetual": false,
     "margined": "STABLE",
     "oi_lq_vol_denominated_in": "BASE_ASSET",
     "has_long_short_ratio_data": false,
@@ -57380,20 +57380,6 @@
     "expire_at": null,
     "has_buy_sell_data": true,
     "is_perpetual": true,
-    "margined": "STABLE",
-    "oi_lq_vol_denominated_in": "BASE_ASSET",
-    "has_long_short_ratio_data": false,
-    "has_ohlcv_data": true
-  },
-  {
-    "symbol": "AVAX_USDC-9DEC26.2",
-    "exchange": "2",
-    "symbol_on_exchange": "AVAX_USDC-9DEC26",
-    "base_asset": "AVAX",
-    "quote_asset": "USDC",
-    "expire_at": 1796803200000,
-    "has_buy_sell_data": true,
-    "is_perpetual": false,
     "margined": "STABLE",
     "oi_lq_vol_denominated_in": "BASE_ASSET",
     "has_long_short_ratio_data": false,
@@ -59466,6 +59452,20 @@
     "expire_at": null,
     "has_buy_sell_data": true,
     "is_perpetual": true,
+    "margined": "STABLE",
+    "oi_lq_vol_denominated_in": "BASE_ASSET",
+    "has_long_short_ratio_data": false,
+    "has_ohlcv_data": true
+  },
+  {
+    "symbol": "ff_ethusd_261212.K",
+    "exchange": "K",
+    "symbol_on_exchange": "ff_ethusd_261212",
+    "base_asset": "ETH",
+    "quote_asset": "USD",
+    "expire_at": 1797062400000,
+    "has_buy_sell_data": true,
+    "is_perpetual": false,
     "margined": "STABLE",
     "oi_lq_vol_denominated_in": "BASE_ASSET",
     "has_long_short_ratio_data": false,
@@ -62020,20 +62020,6 @@
     "has_ohlcv_data": true
   },
   {
-    "symbol": "HYPE_USDC-9DEC26.2",
-    "exchange": "2",
-    "symbol_on_exchange": "HYPE_USDC-9DEC26",
-    "base_asset": "HYPE",
-    "quote_asset": "USDC",
-    "expire_at": 1796803200000,
-    "has_buy_sell_data": true,
-    "is_perpetual": false,
-    "margined": "STABLE",
-    "oi_lq_vol_denominated_in": "BASE_ASSET",
-    "has_long_short_ratio_data": false,
-    "has_ohlcv_data": true
-  },
-  {
     "symbol": "ff_ethusd_270326.K",
     "exchange": "K",
     "symbol_on_exchange": "ff_ethusd_270326",
@@ -64498,20 +64484,6 @@
     "has_ohlcv_data": true
   },
   {
-    "symbol": "XRP_USDC-9DEC26.2",
-    "exchange": "2",
-    "symbol_on_exchange": "XRP_USDC-9DEC26",
-    "base_asset": "XRP",
-    "quote_asset": "USDC",
-    "expire_at": 1796803200000,
-    "has_buy_sell_data": true,
-    "is_perpetual": false,
-    "margined": "STABLE",
-    "oi_lq_vol_denominated_in": "BASE_ASSET",
-    "has_long_short_ratio_data": false,
-    "has_ohlcv_data": true
-  },
-  {
     "symbol": "PERP_ALGO_USDT.W",
     "exchange": "W",
     "symbol_on_exchange": "PERP_ALGO_USDT",
@@ -65958,6 +65930,20 @@
     "exchange": "3",
     "symbol_on_exchange": "ZEN-USDT-SWAP",
     "base_asset": "ZEN",
+    "quote_asset": "USDT",
+    "expire_at": null,
+    "has_buy_sell_data": true,
+    "is_perpetual": true,
+    "margined": "STABLE",
+    "oi_lq_vol_denominated_in": "BASE_ASSET",
+    "has_long_short_ratio_data": false,
+    "has_ohlcv_data": true
+  },
+  {
+    "symbol": "ANUUUSDT_PERP.4",
+    "exchange": "4",
+    "symbol_on_exchange": "ANUU-USDT",
+    "base_asset": "ANUU",
     "quote_asset": "USDT",
     "expire_at": null,
     "has_buy_sell_data": true,
@@ -76776,6 +76762,20 @@
     "has_ohlcv_data": true
   },
   {
+    "symbol": "ff_xbtusd_261212.K",
+    "exchange": "K",
+    "symbol_on_exchange": "ff_xbtusd_261212",
+    "base_asset": "BTC",
+    "quote_asset": "USD",
+    "expire_at": 1797062400000,
+    "has_buy_sell_data": true,
+    "is_perpetual": false,
+    "margined": "STABLE",
+    "oi_lq_vol_denominated_in": "BASE_ASSET",
+    "has_long_short_ratio_data": false,
+    "has_ohlcv_data": true
+  },
+  {
     "symbol": "WLD-USD.8",
     "exchange": "8",
     "symbol_on_exchange": "WLD-USD",
@@ -77472,6 +77472,20 @@
     "is_perpetual": true,
     "margined": "STABLE",
     "oi_lq_vol_denominated_in": "BASE_ASSET",
+    "has_long_short_ratio_data": false,
+    "has_ohlcv_data": true
+  },
+  {
+    "symbol": "ETH-13DEC26.2",
+    "exchange": "2",
+    "symbol_on_exchange": "ETH-13DEC26",
+    "base_asset": "ETH",
+    "quote_asset": "USD",
+    "expire_at": 1797148800000,
+    "has_buy_sell_data": true,
+    "is_perpetual": false,
+    "margined": "COIN",
+    "oi_lq_vol_denominated_in": "QUOTE_ASSET",
     "has_long_short_ratio_data": false,
     "has_ohlcv_data": true
   },
@@ -79940,6 +79954,20 @@
     "has_ohlcv_data": true
   },
   {
+    "symbol": "APP.X",
+    "exchange": "X",
+    "symbol_on_exchange": "xyz:APP",
+    "base_asset": "APP",
+    "quote_asset": "USDC",
+    "expire_at": null,
+    "has_buy_sell_data": true,
+    "is_perpetual": true,
+    "margined": "STABLE",
+    "oi_lq_vol_denominated_in": "BASE_ASSET",
+    "has_long_short_ratio_data": false,
+    "has_ohlcv_data": true
+  },
+  {
     "symbol": "19.O",
     "exchange": "O",
     "symbol_on_exchange": "19",
@@ -80790,20 +80818,6 @@
     "is_perpetual": true,
     "margined": "STABLE",
     "oi_lq_vol_denominated_in": "BASE_ASSET",
-    "has_long_short_ratio_data": false,
-    "has_ohlcv_data": true
-  },
-  {
-    "symbol": "ETH-9DEC26.2",
-    "exchange": "2",
-    "symbol_on_exchange": "ETH-9DEC26",
-    "base_asset": "ETH",
-    "quote_asset": "USD",
-    "expire_at": 1796803200000,
-    "has_buy_sell_data": true,
-    "is_perpetual": false,
-    "margined": "COIN",
-    "oi_lq_vol_denominated_in": "QUOTE_ASSET",
     "has_long_short_ratio_data": false,
     "has_ohlcv_data": true
   },

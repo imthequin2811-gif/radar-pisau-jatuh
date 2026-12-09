@@ -38568,6 +38568,14 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "SNXXBUSD.A",
+    "exchange": "A",
+    "symbol_on_exchange": "SNXXBUSDT",
+    "base_asset": "SNXXB",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "TACEUR.K",
     "exchange": "K",
     "symbol_on_exchange": "TAC/EUR",
@@ -38788,6 +38796,22 @@
     "exchange": "6",
     "symbol_on_exchange": "BSBUSDT",
     "base_asset": "BSB",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "XIAOMIBUSD.A",
+    "exchange": "A",
+    "symbol_on_exchange": "XIAOMIBUSDT",
+    "base_asset": "XIAOMIB",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "ZHONGJIBUSD.A",
+    "exchange": "A",
+    "symbol_on_exchange": "ZHONGJIBUSDT",
+    "base_asset": "ZHONGJIB",
     "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
@@ -46000,10 +46024,26 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "STRNUSD.K",
+    "exchange": "K",
+    "symbol_on_exchange": "STRN/USD",
+    "base_asset": "STRN",
+    "quote_asset": "USD",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "GTUSD.P",
     "exchange": "P",
     "symbol_on_exchange": "GT_USDT",
     "base_asset": "GT",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "SPOT_AMG_USDT.W",
+    "exchange": "W",
+    "symbol_on_exchange": "SPOT_AMG_USDT",
+    "base_asset": "AMG",
     "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
@@ -46125,6 +46165,38 @@
     "symbol_on_exchange": "SN64/USD",
     "base_asset": "SN64",
     "quote_asset": "USD",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "RIVERUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "RIVER_USDT",
+    "base_asset": "RIVER",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "KITEUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "KITE_USDT",
+    "base_asset": "KITE",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "BIOUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "BIO_USDT",
+    "base_asset": "BIO",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "STABLEUSD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "STABLE_USDT",
+    "base_asset": "STABLE",
+    "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
   {
