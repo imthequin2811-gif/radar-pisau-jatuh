@@ -44376,14 +44376,6 @@
     "has_buy_sell_data": true
   },
   {
-    "symbol": "ACNUSD.P",
-    "exchange": "P",
-    "symbol_on_exchange": "ACN_USDT",
-    "base_asset": "ACN",
-    "quote_asset": "USDT",
-    "has_buy_sell_data": true
-  },
-  {
     "symbol": "SKY_MYR.J",
     "exchange": "J",
     "symbol_on_exchange": "SKYMYR",
@@ -46744,6 +46736,30 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "PONSUSD.B",
+    "exchange": "B",
+    "symbol_on_exchange": "PONSUSD",
+    "base_asset": "PONS",
+    "quote_asset": "USD",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "PONSEUR.B",
+    "exchange": "B",
+    "symbol_on_exchange": "PONSEUR",
+    "base_asset": "PONS",
+    "quote_asset": "EUR",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "SPOT_RMLT_USDT.W",
+    "exchange": "W",
+    "symbol_on_exchange": "SPOT_RMLT_USDT",
+    "base_asset": "RMLT",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "币有USD.P",
     "exchange": "P",
     "symbol_on_exchange": "币有_USDT",
@@ -46909,6 +46925,14 @@
     "symbol_on_exchange": "GROVE-USD",
     "base_asset": "GROVE",
     "quote_asset": "USD",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "ACN2USD.P",
+    "exchange": "P",
+    "symbol_on_exchange": "ACN_USDT",
+    "base_asset": "ACN2",
+    "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
   {
@@ -47124,6 +47148,14 @@
     "exchange": "W",
     "symbol_on_exchange": "SPOT_FICT_USDT",
     "base_asset": "FICT",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "COSTBUSD.A",
+    "exchange": "A",
+    "symbol_on_exchange": "COSTBUSDT",
+    "base_asset": "COSTB",
     "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
