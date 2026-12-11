@@ -25376,14 +25376,6 @@
     "has_buy_sell_data": true
   },
   {
-    "symbol": "sZILUSDT.6",
-    "exchange": "6",
-    "symbol_on_exchange": "ZILUSDT",
-    "base_asset": "ZIL",
-    "quote_asset": "USDT",
-    "has_buy_sell_data": true
-  },
-  {
     "symbol": "sHBARUSDT.6",
     "exchange": "6",
     "symbol_on_exchange": "HBARUSDT",
@@ -33272,6 +33264,14 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "PREDICTUSD.A",
+    "exchange": "A",
+    "symbol_on_exchange": "PREDICTUSDT",
+    "base_asset": "PREDICT",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "CFGUSD.C",
     "exchange": "C",
     "symbol_on_exchange": "CFG-USD",
@@ -33325,6 +33325,14 @@
     "symbol_on_exchange": "EDENTRY",
     "base_asset": "EDEN",
     "quote_asset": "TRY",
+    "has_buy_sell_data": true
+  },
+  {
+    "symbol": "PREDICTUSDC.A",
+    "exchange": "A",
+    "symbol_on_exchange": "PREDICTUSDC",
+    "base_asset": "PREDICT",
+    "quote_asset": "USDC",
     "has_buy_sell_data": true
   },
   {
@@ -45604,14 +45612,6 @@
     "exchange": "A",
     "symbol_on_exchange": "AMCBUSDT",
     "base_asset": "AMCB",
-    "quote_asset": "USDT",
-    "has_buy_sell_data": true
-  },
-  {
-    "symbol": "CYPHBUSD.A",
-    "exchange": "A",
-    "symbol_on_exchange": "CYPHBUSDT",
-    "base_asset": "CYPHB",
     "quote_asset": "USDT",
     "has_buy_sell_data": true
   },
