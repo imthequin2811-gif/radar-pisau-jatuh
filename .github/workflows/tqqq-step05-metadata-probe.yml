@@ -1,12 +1,12 @@
-name: TQQQ STEP05 Metadata Receipt Probe (Read Only)
+name: TQQQ STEP05 Backed OpenAPI Schema Receipt (Read Only)
 
 on:
   push:
     branches:
       - tqqq-step05-metadata-probe-20261211
     paths:
-      - scripts/tqqq_step05_metadata_probe.py
-      - tests/test_tqqq_step05_metadata_probe.py
+      - scripts/tqqq_step05_backed_schema_probe.py
+      - tests/test_tqqq_step05_backed_schema_probe.py
       - .github/workflows/tqqq-step05-metadata-probe.yml
   workflow_dispatch:
 
@@ -18,10 +18,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  metadata:
-    name: TQQQx provider metadata receipts only
+  schema:
+    name: Capture official Backed v2 OpenAPI schema
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 5
     steps:
       - name: Checkout isolated TQQQ probe branch
         uses: actions/checkout@v4
@@ -31,17 +31,17 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run offline contract tests
-        run: python -m unittest discover -s tests -p "test_tqqq_step05_metadata_probe.py" -v
+      - name: Run offline schema contract tests
+        run: python -m unittest discover -s tests -p "test_tqqq_step05_backed_schema_probe.py" -v
 
-      - name: Run read-only provider metadata probe
-        run: python scripts/tqqq_step05_metadata_probe.py
+      - name: Capture official OpenAPI schema bytes
+        run: python scripts/tqqq_step05_backed_schema_probe.py
 
-      - name: Upload raw receipts and diagnostics
+      - name: Upload schema receipt and extracted contract
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: TQQQ-STEP05-METADATA-RECEIPTS
-          path: tqqq-step05-artifacts/
+          name: TQQQ-STEP05-BACKED-OPENAPI-SCHEMA
+          path: tqqq-step05-schema-artifacts/
           if-no-files-found: warn
           retention-days: 14
