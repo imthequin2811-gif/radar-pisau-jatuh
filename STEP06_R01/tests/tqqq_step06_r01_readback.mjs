@@ -12,13 +12,13 @@ function allowed(r){
   if(u.protocol!=="https:"||u.hostname!==host||u.port!==""||![latest,history].includes(u.pathname)||q.length!==Object.keys(d).length)return false;
   if(d.instId!=="XTQQQ-USDT"||d.limit!=="300"||!bars.includes(d.bar))return false;
   if(u.pathname===latest)return q.length===3&&!d.after&&JSON.stringify(r.request_query)===JSON.stringify(q);
-  return q.length===4&&/^\\d+$/.test(d.after||"")&&JSON.stringify(r.request_query)===JSON.stringify(q);
+  return q.length===4&&/^\d+$/.test(d.after||"")&&JSON.stringify(r.request_query)===JSON.stringify(q);
  }catch{return false}
 }
 function validRows(rows){
  if(!Array.isArray(rows))return false; const seen=new Set();
  for(const x of rows){
-  if(!Array.isArray(x)||x.length!==9||!/^\\d+$/.test(String(x[0])))return false;
+  if(!Array.isArray(x)||x.length!==9||!/^\d+$/.test(String(x[0])))return false;
   const [o,h,l,c,v,vc,vq]=x.slice(1,8).map(Number);
   if(![o,h,l,c,v,vc,vq].every(Number.isFinite)||h<Math.max(o,c,l)||l>Math.min(o,c,h)||h<l||Math.min(v,vc,vq)<0||!["0","1"].includes(String(x[8]))||seen.has(String(x[0])))return false;
   seen.add(String(x[0]));
