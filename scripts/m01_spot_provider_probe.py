@@ -126,7 +126,16 @@ def ws_probe(name, url, subscribe):
                 for d in m.get("data",[]) or []:
                     if isinstance(d,dict) and "confirm" in d: finality.append(d.get("confirm"))
                     elif isinstance(d,list) and len(d)>=9: finality.append(d[8])
-        result={"status":"PASS","connected":connected,"messages":messages,"finality_markers":finality,
+        subscription_ack=any(
+            (isinstance(m,dict) and m.get("event")=="subscribe") or
+            (isinstance(m,dict) and m.get("op")=="subscribe" and m.get("success") is True)
+            for m in messages
+        )
+        subscription_errors=[m for m in messages if isinstance(m,dict) and
+                             (m.get("event")=="error" or m.get("success") is False)]
+        status="PASS" if connected and subscription_ack and not subscription_errors else "SUBSCRIPTION_FAILED"
+        result={"status":status,"connected":connected,"subscription_ack":subscription_ack,
+                "subscription_errors":subscription_errors,"messages":messages,"finality_markers":finality,
                 "closed_marker_observed":any(x in (True,"1",1) for x in finality),"completed_at":utc_now()}
     except Exception as e:
         result={"status":"BLOCKED","error_type":type(e).__name__,"error":str(e),"completed_at":utc_now()}
@@ -157,8 +166,8 @@ okx={
 }
 okx["summary_1Dutc"]=summarize_okx(okx["candles_1Dutc"])
 okx["summary_3Dutc"]=summarize_okx(okx["candles_3Dutc"])
-okx["ws_3Dutc"]=ws_probe("okx_ws_3Dutc","wss://ws.okx.com:8443/ws/v5/public",
-                          {"op":"subscribe","args":[{"channel":"candle3Dutc","instId":"BTC-USDT"}]})
+okx["ws_3Dutc"]=ws_probe("okx_ws_3Dutc","wss://ws.okx.com/ws/v5/business",
+                          {"op":"subscribe","args":[{"channel":"candle1Dutc","instId":"BTC-USDT"},{"channel":"candle3Dutc","instId":"BTC-USDT"}]})
 summary["okx"]=okx
 
 # Bybit Spot public REST and WebSocket. REST does not itself provide a confirm field.
@@ -181,7 +190,8 @@ bybit_rest=[bybit[k].get("transport_status")=="PASS" for k in ("server_time","in
 summary["assessment"]={
  "okx_rest_transport_pass":all(okx_rest),
  "okx_native_1D_3D_closed_evidence":bool(okx_closed),
- "okx_ws_connected":okx["ws_3Dutc"].get("status")=="PASS",
+ "okx_ws_connected":okx["ws_3Dutc"].get("connected",False),
+ "okx_ws_subscription_pass":okx["ws_3Dutc"].get("status")=="PASS",
  "bybit_rest_transport_pass":all(bybit_rest),
  "bybit_ws_connected":bybit["ws_D"].get("status")=="PASS",
  "bybit_ws_closed_marker_observed":bybit["ws_D"].get("closed_marker_observed",False),
