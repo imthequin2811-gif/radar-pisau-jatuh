@@ -1,0 +1,66 @@
+name: TQQQ STEP06 R01 OKX Read-only Market Feed
+on:
+  push:
+    branches:
+      - tqqq-step06-okx-market-feed-20261211
+    paths:
+      - STEP06_R01/scripts/tqqq_step06_okx_market_probe.py
+      - STEP06_R01/scripts/finalize_tqqq_step06_r01.py
+      - STEP06_R01/tests/tqqq_step06_r01_readback.mjs
+      - .github/workflows/tqqq-step06-okx-market-feed.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tqqq-step06-okx-market-feed
+  cancel-in-progress: false
+
+jobs:
+  readonly-market-data:
+    name: OKX XTQQQ public candle receipts
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated STEP06 branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Python allowlist and schema self-tests
+        run: python STEP06_R01/scripts/tqqq_step06_okx_market_probe.py --self-test
+
+      - name: OKX read-only latest and history candle receipts
+        run: python STEP06_R01/scripts/tqqq_step06_okx_market_probe.py --probe
+
+      - name: Independent Node.js receipt and raw-byte readback
+        if: always()
+        run: node STEP06_R01/tests/tqqq_step06_r01_readback.mjs
+
+      - name: Finalize checkpoint and SHA256 manifest
+        if: always()
+        run: python STEP06_R01/scripts/finalize_tqqq_step06_r01.py
+
+      - name: Independent final manifest verification
+        if: always()
+        run: node STEP06_R01/tests/tqqq_step06_r01_readback.mjs --verify-final
+
+      - name: Upload STEP06 evidence package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TQQQ-STEP06-R01-OKX-MARKET-${{ github.run_id }}
+          path: tqqq-step06-artifacts/
+          if-no-files-found: error
+          retention-days: 14
