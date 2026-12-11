@@ -1,0 +1,109 @@
+{
+  "id": "TQQQ_STEP05_R03_POST_RUN_READBACK_ADDENDUM_R01",
+  "created_at_utc": "2026-12-11T12:02:00Z",
+  "status": "PASS_TQQQ_OKX_METADATA_RECEIPT_ONLY",
+  "scope": "Post-run independent readback of the immutable GitHub Actions R03 artifact; no additional provider request.",
+  "source": {
+    "repository": "imthequin2811-gif/radar-pisau-jatuh",
+    "branch": "tqqq-step05-metadata-transplant-20261211",
+    "commit_sha": "20d7d15f7aa28295e7057a8021859d58087c96f5",
+    "workflow_run_id": 48777957940,
+    "job_id": 149958640522,
+    "workflow_conclusion": "success",
+    "artifact_id": 16518648096,
+    "artifact_name": "TQQQ-STEP05-R03-METADATA-48777957940",
+    "artifact_size_bytes": 11117,
+    "github_artifact_digest": "sha256:d4a19929892318e55ab77b9130e732877291b7e39511db9d0c5a3429706d2920",
+    "independently_downloaded_zip_sha256": "d4a19929892318e55ab77b9130e732877291b7e39511db9d0c5a3429706d2920",
+    "zip_digest_match": true,
+    "zip_crc": "PASS",
+    "archive_file_count": 13,
+    "internal_manifest_entries": 12,
+    "internal_manifest_readback": "12/12 PASS"
+  },
+  "actual_provider_receipt": {
+    "provider": "OKX",
+    "method": "GET",
+    "url": "https://www.okx.com/api/v5/public/instruments?instType=SPOT&instId=XTQQQ-USDT",
+    "http_status": 200,
+    "response_bytes": 1110,
+    "raw_response_sha256": "844dfe36b6fb5abdae8f5104a6fd9daaed929443eb5e7c8bd744a33b8cf0e8d9",
+    "request_started_at_utc": "2026-12-11T11:58:20.115675Z",
+    "response_completed_at_utc": "2026-12-11T11:58:20.369287Z",
+    "redirects_followed": 0,
+    "exact_instrument_identity": "PASS",
+    "instrument": {
+      "instId": "XTQQQ-USDT",
+      "instType": "SPOT",
+      "baseCcy": "XTQQQ",
+      "quoteCcy": "USDT",
+      "state": "live",
+      "listTime": "1786608000000",
+      "listTime_utc": "2026-08-13T08:00:00Z",
+      "category": "1"
+    },
+    "full_spot_fallback_used": false
+  },
+  "validation": {
+    "python_self_tests": "9/9 PASS",
+    "node_independent_receipt_validation": "11/11 PASS",
+    "final_manifest_verification": "PASS",
+    "zip_crc": "PASS",
+    "raw_response_sha256_readback": "PASS",
+    "host_path_query_allowlist": "PASS",
+    "redirects_denied": "PASS",
+    "market_data_endpoint_calls": 0,
+    "order_endpoint_calls": 0
+  },
+  "parent": {
+    "checkpoint": "TQQQ_STEP05_CHECKPOINT_LATEST_R02.json",
+    "checkpoint_sha256": "c22498e3d29ad43fa326ca426dbd336df225c015b5aa1e55b0d6bafde3f8ec39",
+    "receipt_ledger_sha256": "ecd726eb7e959f8a0ec52b70dbd50b43709afe8be59b51a1416550ee10068dcb",
+    "failure_memory_sha256": "52709cbb141ad3b2540b88dcd61fc6f399f59cd0a7307177a6c0830a07849b0f"
+  },
+  "immutable_controls": {
+    "active_timeframes": [
+      "3D",
+      "6D",
+      "12D",
+      "18D",
+      "36D",
+      "48D",
+      "96D"
+    ],
+    "4D": "DISABLED",
+    "LAB17": "READ_ONLY",
+    "LAB22": "HOLD",
+    "R104": "PRESERVE",
+    "R105": "QUARANTINE",
+    "MPE_Phase_2": "LOCKED",
+    "Node_Memory_Resolver": "HOLD",
+    "STEP10_06": "BLOCKED_UNVERIFIED",
+    "R23_S00": "HOLD",
+    "CMC_actual_rwa_id": "NULL_UNCHANGED",
+    "Bybit_CoinGecko_lineage": "SINGLE_LINEAGE",
+    "canonical_MI_modified": false,
+    "Radar_modified": false,
+    "main_branch_modified": false,
+    "original_M01_branch_modified": false,
+    "production_eligibility": "BLOCKED",
+    "paper_only": true,
+    "live_off": true
+  },
+  "scope_limitations": [
+    "This proves the current OKX SPOT instrument metadata identity only.",
+    "It does not prove equivalence to the Backed TQQQx chain token or a 1:1 share conversion ratio.",
+    "It does not qualify OHLC, candles, ticker, orderbook, trades, quotes, calendar, or production market feed.",
+    "Bybit, Backed current multiplier/history, corporate actions, proof-of-reserves, exact per-chain deployments, and the 12-vs-11 chain reconciliation remain unresolved.",
+    "Global STEP05 remains PARTIAL until its remaining provider and chain acceptance gates are satisfied."
+  ],
+  "checkpoint_note": {
+    "original_artifact_checkpoint_validation_final_manifest_readback": "PENDING",
+    "reason": "The checkpoint was serialized before the final Node manifest-verification step.",
+    "authoritative_post_run_readback": "PASS",
+    "evidence": "This addendum plus the completed GitHub Actions log and independently downloaded artifact readback.",
+    "original_artifact_unchanged": true
+  },
+  "next_step_authorized": false,
+  "stop": "STOP_AFTER_STEP05_R03; DO_NOT_RUN_STEP06_OR_M02"
+}
