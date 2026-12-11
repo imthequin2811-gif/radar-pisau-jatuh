@@ -1,0 +1,111 @@
+{
+  "id": "TQQQ_STEP06_R01_POST_RUN_READBACK_ADDENDUM_R01",
+  "status": "PASS",
+  "milestone": "STEP06_R01_OKX_READONLY_MARKET_DATA_RECEIPTS",
+  "parent": {
+    "checkpoint": "TQQQ_STEP05_R03_CHECKPOINT_LATEST.json",
+    "checkpoint_sha256": "dcd95756c631085a3d00233edaf40975bdf6c0e239a25423a5e7fd9e78bfc9c7",
+    "manifest_sha256": "e43112ec3762a9e0b7e5afb85b00ca3c978d0d8526f38529e10f87b27234076f",
+    "artifact_sha256": "d4a19929892318e55ab77b9130e732877291b7e39511db9d0c5a3429706d2920"
+  },
+  "runner": {
+    "repository": "imthequin2811-gif/radar-pisau-jatuh",
+    "branch": "tqqq-step06-okx-market-feed-20261211",
+    "workflow_run_id": 48790118212,
+    "commit_sha": "ea23247083bce258c453f1ccb9c1c7fc6b38a8e7",
+    "artifact_id": 16524744457,
+    "artifact_name": "TQQQ-STEP06-R01-OKX-MARKET-48790118212.zip",
+    "artifact_sha256": "9f4e39ca81203038cd1d7e954c5fc7302d40f9e963dd3650da4bbe74679a72bf",
+    "artifact_bytes": 34932
+  },
+  "validation": {
+    "python_self_tests": {
+      "status": "PASS",
+      "passed": 10,
+      "failed": 0
+    },
+    "node_independent_validation": {
+      "status": "PASS",
+      "passed": 15,
+      "failed": 0
+    },
+    "final_manifest_readback": {
+      "status": "PASS",
+      "verified_files": 25,
+      "errors": 0
+    },
+    "zip_integrity": "PASS",
+    "zip_crc": "PASS"
+  },
+  "final_manifest_sha256": "244e56b2304b7944bcada46d31a2c7b303c4fbf4b65032140896120d2903c407",
+  "data": {
+    "provider": "OKX",
+    "instrument": "XTQQQ-USDT",
+    "representation": "OKX tokenized-stock Spot lane",
+    "requests": 8,
+    "raw_receipts": 8,
+    "bars": {
+      "1D": {
+        "rows": 121,
+        "closed": 120,
+        "provisional": 1,
+        "older_history_rows": 0
+      },
+      "1Dutc": {
+        "rows": 121,
+        "closed": 120,
+        "provisional": 1,
+        "older_history_rows": 0
+      },
+      "3D": {
+        "rows": 41,
+        "closed": 40,
+        "provisional": 1,
+        "older_history_rows": 0
+      },
+      "3Dutc": {
+        "rows": 41,
+        "closed": 40,
+        "provisional": 1,
+        "older_history_rows": 0
+      }
+    },
+    "anchor_offsets_ms": {
+      "daily_1D_vs_1Dutc": 28800000,
+      "three_day_3D_vs_3Dutc": 28800000
+    },
+    "listing_time_utc": "2026-08-13T08:00:00Z",
+    "history_limit": "history-candles returned zero rows older than the earliest latest-candle row for all four bar families"
+  },
+  "preserved": {
+    "timeframes": [
+      "3D",
+      "6D",
+      "12D",
+      "18D",
+      "36D",
+      "48D",
+      "96D"
+    ],
+    "4D": "DISABLED",
+    "no_aggregation": true,
+    "no_anchor_selection": true,
+    "no_prediction_signal": true,
+    "paper_only": true,
+    "live_off": true,
+    "live_order": false,
+    "testnet_order": false,
+    "canonical_MI_write": false,
+    "Radar_write": false,
+    "original_R22_source_edit": false
+  },
+  "disposition": "STEP06_R01_ACCEPTED_FOR_READ_ONLY_PROVIDER_RECEIPT_QUALIFICATION_ONLY",
+  "limitations": [
+    "OKX XTQQQ history is limited to the observed listing period; it is not sufficient as the sole long-horizon historical source for Radar.",
+    "1D/1Dutc and 3D/3Dutc are distinct 8-hour-offset anchor candidates; no anchor selected.",
+    "OKX tokenized-stock OHLC must not be merged into Nasdaq-native TQQQ ETF OHLC.",
+    "WebSocket browser integration, Tab14 integration, native TQQQ long-history refresh and predictive validation remain open."
+  ],
+  "created_at_utc": "2026-12-11T13:18:00Z",
+  "next_step_authorized": false
+}
