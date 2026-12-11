@@ -1,0 +1,48 @@
+name: M01 BTC Spot Provider Probe (Read Only)
+
+on:
+  push:
+    branches:
+      - m01-spot-network-probe-20261211
+    paths:
+      - scripts/m01_spot_provider_probe.py
+      - .github/workflows/m01-spot-provider-probe.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: m01-spot-network-probe
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    name: Probe public OKX and Bybit Spot endpoints
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout isolated probe branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install WebSocket test dependency
+        run: python -m pip install --disable-pip-version-check websocket-client
+
+      - name: Run read-only DNS, REST, OHLCV and WebSocket probe
+        run: python scripts/m01_spot_provider_probe.py
+
+      - name: Upload raw receipts and diagnostic evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: M01-SPOT-PROVIDER-PROBE-${{ github.run_id }}
+          path: probe-artifacts/
+          if-no-files-found: error
+          retention-days: 14
