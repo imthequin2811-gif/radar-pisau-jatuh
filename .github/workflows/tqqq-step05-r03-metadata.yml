@@ -1,0 +1,61 @@
+name: TQQQ STEP05 R03 Metadata-only Probe
+
+on:
+  push:
+    branches:
+      - tqqq-step05-metadata-transplant-20261211
+    paths:
+      - STEP05_R03/scripts/tqqq_step05_r03_metadata_probe.py
+      - STEP05_R03/scripts/finalize_tqqq_step05_r03.py
+      - STEP05_R03/tests/tqqq_step05_r03_readback.mjs
+      - .github/workflows/tqqq-step05-r03-metadata.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tqqq-step05-r03-metadata-only
+  cancel-in-progress: false
+
+jobs:
+  metadata-only:
+    name: TQQQ exact OKX instrument metadata receipt
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout isolated R03 branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Python contract self-tests
+        run: python STEP05_R03/scripts/tqqq_step05_r03_metadata_probe.py --self-test
+
+      - name: Exact TQQQ metadata-only GET
+        run: python STEP05_R03/scripts/tqqq_step05_r03_metadata_probe.py
+
+      - name: Independent Node.js receipt readback
+        run: node STEP05_R03/tests/tqqq_step05_r03_readback.mjs
+
+      - name: Finalize checkpoint and SHA256 manifest
+        if: always()
+        run: python STEP05_R03/scripts/finalize_tqqq_step05_r03.py
+
+      - name: Independent final manifest verification
+        if: always()
+        run: node STEP05_R03/tests/tqqq_step05_r03_readback.mjs --verify-final
+
+      - name: Upload R03 evidence package
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: TQQQ-STEP05-R03-METADATA-${{ github.run_id }}
+          path: tqqq-r03-artifacts/
+          if-no-files-found: error
+          retention-days: 14
