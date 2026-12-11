@@ -217,7 +217,7 @@ okx={
  "instrument":get_json("okx_spot_instrument","https://www.okx.com/api/v5/public/instruments",{"instType":"SPOT","instId":"BTC-USDT"}),
  "ticker":get_json("okx_spot_ticker","https://www.okx.com/api/v5/market/ticker",{"instId":"BTC-USDT"}),
  "candles_1Dutc":get_json("okx_spot_candles_1Dutc","https://www.okx.com/api/v5/market/candles",{"instId":"BTC-USDT","bar":"1Dutc","limit":"100"}),
- "candles_3Dutc":get_json("okx_spot_candles_3Dutc","https://www.okx.com/api/v5/market/candles",{"instId":"BTC-USDT","bar":"3Dutc","limit":"5"}),
+ "candles_3Dutc":get_json("okx_spot_candles_3Dutc","https://www.okx.com/api/v5/market/candles",{"instId":"BTC-USDT","bar":"3Dutc","limit":"100"}),
  "history_3Dutc":get_json("okx_spot_history_3Dutc","https://www.okx.com/api/v5/market/history-candles",{"instId":"BTC-USDT","bar":"3Dutc","limit":"5"}),
 }
 okx["summary_1Dutc"]=summarize_okx(okx["candles_1Dutc"],86400000)
