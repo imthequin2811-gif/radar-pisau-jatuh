@@ -208,7 +208,7 @@ summary={
  "bybit":{},
  "decision":"NO_PROVIDER_PROMOTED_UNTIL_ACTUAL_RECEIPT_AND_FINALITY_PASS"
 }
-for host in ("example.com","www.google.com","www.okx.com","ws.okx.com","api.bybit.com","stream.bybit.com"):
+for host in ("example.com","www.google.com","www.okx.com","ws.okx.com","api.bybit.com","stream.bybit.com","api.gateio.ws"):
     summary["dns"].append(dns_probe(host))
 
 # OKX public REST: query parameters are encoded by urlencode; ampersands are not double-encoded.
@@ -239,6 +239,35 @@ bybit["ws_D"]=ws_probe("bybit_ws_D","wss://stream.bybit.com/v5/public/spot",
                         {"op":"subscribe","args":["kline.D.BTCUSDT"]})
 summary["bybit"]=bybit
 
+# Gate.io Spot is tested as a tertiary/backup candidate. It provides native 1D,
+# not native 3D; any 3D series must be derived and separately validated.
+gateio={
+ "instrument":get_json("gateio_spot_instrument","https://api.gateio.ws/api/v4/spot/currency_pairs/BTC_USDT"),
+ "ticker":get_json("gateio_spot_ticker","https://api.gateio.ws/api/v4/spot/tickers",{"currency_pair":"BTC_USDT"}),
+ "candles_1d":get_json("gateio_spot_candles_1d","https://api.gateio.ws/api/v4/spot/candlesticks",{"currency_pair":"BTC_USDT","interval":"1d","limit":"100"}),
+}
+def summarize_gateio(item):
+    j=item.get("json") or []
+    rows=[]
+    for r in j:
+        if len(r)<7: continue
+        marker=r[7] if len(r)>7 else None
+        rows.append({"ts":r[0],"open":r[5],"high":r[3],"low":r[4],"close":r[2],
+                     "base_volume":r[6],"quote_volume":r[1],"window_closed":marker,
+                     "ohlc_valid":valid_ohlc(r[5],r[3],r[4],r[2],r[6])})
+    stamps=sorted(int(x["ts"]) for x in rows)
+    unique=sorted(set(stamps))
+    gaps=[{"from_ts":unique[i-1],"to_ts":unique[i],"delta_s":unique[i]-unique[i-1]}
+          for i in range(1,len(unique)) if unique[i]-unique[i-1]!=86400]
+    closed=[x for x in rows if str(x["window_closed"]).lower()=="true"]
+    return {"rows":len(rows),"closed_rows":len(closed),"closed_marker_available":bool(rows) and all(x["window_closed"] is not None for x in rows),
+            "ohlc_valid_all":bool(rows) and all(x["ohlc_valid"] for x in rows),
+            "duplicate_timestamps":len(stamps)-len(unique),"continuity_pass":len(unique)>=2 and not gaps,
+            "gap_or_interval_anomalies":gaps,"latest_rows":rows[-3:] if rows else [],
+            "latest_closed":closed[-1] if closed else None}
+gateio["summary_1d"]=summarize_gateio(gateio["candles_1d"])
+summary["gateio"]=gateio
+
 # Derive transport and eligibility separately; a completed test is not a provider PASS.
 okx_rest=[okx[k].get("transport_status")=="PASS" for k in ("server_time","instrument","ticker","candles_1Dutc","candles_3Dutc")]
 okx_closed=(okx["summary_1Dutc"].get("closed_rows",0)>0 and okx["summary_1Dutc"].get("ohlc_valid_all") and
@@ -257,6 +286,10 @@ summary["assessment"]={
  "bybit_ws_connected":bybit["ws_D"].get("connected",False),
  "bybit_ws_subscription_pass":bybit["ws_D"].get("status")=="PASS",
  "bybit_ws_closed_marker_observed":bybit["ws_D"].get("closed_marker_observed",False),
+ "gateio_rest_transport_pass":all(gateio[k].get("transport_status")=="PASS" for k in ("instrument","ticker","candles_1d")),
+ "gateio_1D_closed_evidence":gateio["summary_1d"].get("closed_marker_available",False) and gateio["summary_1d"].get("closed_rows",0)>0,
+ "gateio_1D_continuity_pass":gateio["summary_1d"].get("continuity_pass",False),
+ "gateio_native_3D_available":False,
  "provider_promoted":False,
  "production_activated":False,
  "note":"Provider qualification is separate from production activation. Bybit HTTP 403 must be classified by its actual response body and runner egress region."
