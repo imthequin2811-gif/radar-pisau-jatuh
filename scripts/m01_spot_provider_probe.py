@@ -73,7 +73,7 @@ def valid_ohlc(o,h,l,c,v):
     except Exception:
         return False
 
-def summarize_okx(item):
+def summarize_okx(item, interval_ms):
     j=item.get("json") or {}
     data=j.get("data") or []
     rows=[]
@@ -82,9 +82,65 @@ def summarize_okx(item):
         rows.append({"ts":r[0],"open":r[1],"high":r[2],"low":r[3],"close":r[4],"volume":r[5],"confirm":r[8],
                      "ohlc_valid":valid_ohlc(r[1],r[2],r[3],r[4],r[5])})
     closed=[r for r in rows if r["confirm"] == "1"]
+    stamps=sorted(int(r["ts"]) for r in rows)
+    unique=sorted(set(stamps))
+    deltas=[unique[i]-unique[i-1] for i in range(1,len(unique))]
+    gaps=[{"from_ts":unique[i-1],"to_ts":unique[i],"missing_intervals":max(0,d//interval_ms-1)}
+          for i,d in enumerate(deltas,1) if d != interval_ms]
+    aligned=all(t % interval_ms == 0 for t in stamps)
     return {"api_code":j.get("code"),"rows":len(rows),"closed_rows":len(closed),
             "latest_rows":rows[:3],"latest_closed":closed[0] if closed else None,
-            "ohlc_valid_all":bool(rows) and all(x["ohlc_valid"] for x in rows)}
+            "ohlc_valid_all":bool(rows) and all(x["ohlc_valid"] for x in rows),
+            "duplicate_timestamps":len(stamps)-len(unique),"timestamp_aligned":aligned,
+            "continuity_pass":len(unique)>=2 and not gaps,"gap_or_interval_anomalies":gaps,
+            "oldest_ts":unique[0] if unique else None,"newest_ts":unique[-1] if unique else None}
+def compare_native_3d_to_daily(daily_item, native_item):
+    from decimal import Decimal
+    daily=((daily_item.get("json") or {}).get("data") or [])
+    native=((native_item.get("json") or {}).get("data") or [])
+    day_ms=86400000
+    daily_by_ts={int(r[0]):r for r in daily if len(r)>=9}
+    if not daily_by_ts:
+        return {"status":"BLOCKED","reason":"No daily constituents"}
+    lo,hi=min(daily_by_ts),max(daily_by_ts)
+    checked=0
+    mismatches=[]
+    outside_window=0
+    incomplete=[]
+    aligned=True
+    def eq(a,b,tol):
+        return abs(Decimal(str(a))-Decimal(str(b))) <= Decimal(str(tol))
+    for n in native:
+        if len(n)<9 or n[8]!="1":
+            continue
+        start=int(n[0])
+        if start % (3*day_ms) != 0:
+            aligned=False
+        if start < lo or start+2*day_ms > hi:
+            outside_window += 1
+            continue
+        parts=[daily_by_ts.get(start+i*day_ms) for i in range(3)]
+        if any(x is None or x[8]!="1" for x in parts):
+            incomplete.append(start)
+            continue
+        agg={
+            "open":parts[0][1],
+            "high":str(max(Decimal(x[2]) for x in parts)),
+            "low":str(min(Decimal(x[3]) for x in parts)),
+            "close":parts[2][4],
+            "volume":str(sum((Decimal(x[5]) for x in parts),Decimal("0")))
+        }
+        fields=("open","high","low","close","volume")
+        tol={"open":"0.0000001","high":"0.0000001","low":"0.0000001","close":"0.0000001","volume":"0.00000001"}
+        failed=[f for f in fields if not eq(n[{"open":1,"high":2,"low":3,"close":4,"volume":5}[f]],agg[f],tol[f])]
+        checked += 1
+        if failed:
+            mismatches.append({"start_ts":start,"fields":failed,"native":n[1:6],"daily_aggregate":agg})
+    return {"status":"PASS" if checked>0 and not mismatches and not incomplete and aligned else "PARTIAL",
+            "checked_closed_native_3d_bars":checked,"mismatch_count":len(mismatches),
+            "incomplete_constituent_bars":incomplete,"native_bars_outside_daily_window":outside_window,
+            "three_day_utc_anchor_aligned":aligned,"mismatch_examples":mismatches[:5]}
+
 
 def summarize_bybit(item):
     j=item.get("json") or {}
@@ -160,12 +216,13 @@ okx={
  "server_time":get_json("okx_server_time","https://www.okx.com/api/v5/public/time"),
  "instrument":get_json("okx_spot_instrument","https://www.okx.com/api/v5/public/instruments",{"instType":"SPOT","instId":"BTC-USDT"}),
  "ticker":get_json("okx_spot_ticker","https://www.okx.com/api/v5/market/ticker",{"instId":"BTC-USDT"}),
- "candles_1Dutc":get_json("okx_spot_candles_1Dutc","https://www.okx.com/api/v5/market/candles",{"instId":"BTC-USDT","bar":"1Dutc","limit":"5"}),
+ "candles_1Dutc":get_json("okx_spot_candles_1Dutc","https://www.okx.com/api/v5/market/candles",{"instId":"BTC-USDT","bar":"1Dutc","limit":"100"}),
  "candles_3Dutc":get_json("okx_spot_candles_3Dutc","https://www.okx.com/api/v5/market/candles",{"instId":"BTC-USDT","bar":"3Dutc","limit":"5"}),
  "history_3Dutc":get_json("okx_spot_history_3Dutc","https://www.okx.com/api/v5/market/history-candles",{"instId":"BTC-USDT","bar":"3Dutc","limit":"5"}),
 }
-okx["summary_1Dutc"]=summarize_okx(okx["candles_1Dutc"])
-okx["summary_3Dutc"]=summarize_okx(okx["candles_3Dutc"])
+okx["summary_1Dutc"]=summarize_okx(okx["candles_1Dutc"],86400000)
+okx["summary_3Dutc"]=summarize_okx(okx["candles_3Dutc"],259200000)
+okx["native_3D_vs_daily"]=compare_native_3d_to_daily(okx["candles_1Dutc"],okx["candles_3Dutc"])
 okx["ws_3Dutc"]=ws_probe("okx_ws_3Dutc","wss://ws.okx.com/ws/v5/business",
                           {"op":"subscribe","args":[{"channel":"candle1Dutc","instId":"BTC-USDT"},{"channel":"candle3Dutc","instId":"BTC-USDT"}]})
 summary["okx"]=okx
@@ -189,14 +246,20 @@ okx_closed=(okx["summary_1Dutc"].get("closed_rows",0)>0 and okx["summary_1Dutc"]
 bybit_rest=[bybit[k].get("transport_status")=="PASS" for k in ("server_time","instrument","ticker","kline_D")]
 summary["assessment"]={
  "okx_rest_transport_pass":all(okx_rest),
+ "okx_instrument_identity_pass":any(x.get("instId")=="BTC-USDT" and x.get("instType")=="SPOT" and x.get("state")=="live" for x in ((okx["instrument"].get("json") or {}).get("data") or [])),
  "okx_native_1D_3D_closed_evidence":bool(okx_closed),
+ "okx_1D_continuity_pass":okx["summary_1Dutc"].get("continuity_pass",False),
+ "okx_3D_continuity_pass":okx["summary_3Dutc"].get("continuity_pass",False),
+ "okx_native_3D_vs_daily_parity":okx["native_3D_vs_daily"].get("status"),
  "okx_ws_connected":okx["ws_3Dutc"].get("connected",False),
  "okx_ws_subscription_pass":okx["ws_3Dutc"].get("status")=="PASS",
  "bybit_rest_transport_pass":all(bybit_rest),
- "bybit_ws_connected":bybit["ws_D"].get("status")=="PASS",
+ "bybit_ws_connected":bybit["ws_D"].get("connected",False),
+ "bybit_ws_subscription_pass":bybit["ws_D"].get("status")=="PASS",
  "bybit_ws_closed_marker_observed":bybit["ws_D"].get("closed_marker_observed",False),
  "provider_promoted":False,
- "note":"REST/WS transport, candle finality, and source eligibility are distinct gates. A runner success does not itself mean provider acceptance."
+ "production_activated":False,
+ "note":"Provider qualification is separate from production activation. Bybit HTTP 403 must be classified by its actual response body and runner egress region."
 }
 summary["completed_at"]=utc_now()
 write_json("SUMMARY.json",summary)
