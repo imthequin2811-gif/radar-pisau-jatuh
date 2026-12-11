@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   schema:
-    name: Capture official Backed v2 OpenAPI schema
+    name: Capture official Backed v2 OpenAPI specification
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -34,7 +34,7 @@ jobs:
       - name: Run offline schema contract tests
         run: python -m unittest discover -s tests -p "test_tqqq_step05_backed_schema_probe.py" -v
 
-      - name: Capture official OpenAPI schema bytes
+      - name: Capture official Swagger init and OpenAPI spec bytes
         run: python scripts/tqqq_step05_backed_schema_probe.py
 
       - name: Upload schema receipt and extracted contract
