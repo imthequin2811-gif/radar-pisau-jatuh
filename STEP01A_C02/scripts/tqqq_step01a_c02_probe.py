@@ -99,6 +99,11 @@ def fetch(receipt_id,path,pairs):
    writej(PARSED/(receipt_id+".json"),parsed)
   except Exception as e:
    parse_error=type(e).__name__+":"+str(e)
+ provider_timestamp=None
+ if isinstance(parsed,dict) and isinstance(parsed.get("data"),list) and parsed["data"]:
+  first=parsed["data"][0]
+  if isinstance(first,dict): provider_timestamp=first.get("ts")
+  elif isinstance(first,list) and first: provider_timestamp=first[0]
  rec={
   "receipt_id":receipt_id,"provider":"OKX","instrument":INST,
   "source_id":"OKX_XTQQQ_NATIVE_SPOT_OHLC",
@@ -108,7 +113,8 @@ def fetch(receipt_id,path,pairs):
   "request_started_at_utc":started,"request_completed_at_utc":completed,
   "local_receipt_time_utc":completed,"http_status":status,"response_headers":headers,
   "provider_server_date":next((v for k,v in headers if k.lower()=="date"),None),
-  "redirect_policy":"DENY_ALL_REDIRECTS","raw_body_complete":bool(complete),
+  "provider_timestamp":provider_timestamp,"api_version":"OKX_V5","parser_version":"C02_R01",
+  "receipt_revision":"R01","redirect_policy":"DENY_ALL_REDIRECTS","raw_body_complete":bool(complete),
   "raw_body_bytes":len(body) if complete else (len(body) if body is not None else None),
   "raw_sha256":digest,"raw_file":raw_path,
   "transport_status":"PASS" if status==200 and complete else ("HTTP_ERROR" if status else "BLOCKED"),
