@@ -9,7 +9,7 @@ on:
       - 'radar_tqqq/collect.py'
       - 'radar_tqqq/test_collect.py'
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '*/5 * * * *'
 
 permissions:
   contents: write

@@ -2,7 +2,7 @@
 
 Collector tanpa API key, Python standard library. File data: [`../data/tqqq_radar/market-data.json`](../data/tqqq_radar/market-data.json).
 
-GitHub Actions memeriksa setiap **15 menit** (menit 07, 22, 37, 52 UTC). Ini polling best-effort, bukan streaming; antrean GitHub dan cache sumber dapat menambah jeda. Dashboard memeriksa salinan GitHub setiap 60 detik selama halaman terbuka.
+GitHub Actions memeriksa setiap **5 menit** (best-effort; jadwal GitHub dapat terlambat). Ini polling best-effort, bukan streaming; antrean GitHub dan cache sumber dapat menambah jeda. Dashboard memeriksa salinan GitHub setiap 60 detik selama halaman terbuka.
 
 | Data | Sumber | Status yang benar |
 |---|---|---|

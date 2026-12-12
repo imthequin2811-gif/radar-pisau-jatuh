@@ -188,9 +188,9 @@ def collect(path=DEST, force=False):
                 errors.append(symbol + '/' + kind + ': ' + str(exc))
                 # Preserve timestamps and data on error; never make old data look freshly observed.
     data.update(schemaVersion=2, generatedAt=iso(now), asOf=iso(now), updateMode='github-polling',
-                pollMinutes=15, health='degraded' if errors else 'ok', errors=errors,
+                pollMinutes=5, health='degraded' if errors else 'ok', errors=errors,
                 eodCutoff=max(a.get('lastDate', '') for a in assets.values()),
-                notes=['GitHub Actions memeriksa tiap 15 menit secara best-effort; antrean dapat terlambat.',
+                notes=['GitHub Actions memeriksa tiap 5 menit secara best-effort; antrean dapat terlambat.',
                        'Quote VIX/DXY/TQQQ terpisah dari OHLC EOD dan tidak mengubah indikator CLOSED.',
                        'NDTH sumber EOD aktual, bukan live intraday; arsip tidak diisi dengan proksi.'])
     path.parent.mkdir(parents=True, exist_ok=True)
