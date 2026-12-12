@@ -1,0 +1,57 @@
+name: TQQQ STEP01A G_REPAIR01 Chain Proof
+on:
+  push:
+    branches:
+      - tqqq-step01a-g-repair01-20261212
+    paths:
+      - STEP01A_G_REPAIR01/**
+      - STEP01A_F/scripts/onchain_probe_f.py
+      - .github/workflows/tqqq-step01a-g-repair01.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tqqq-step01a-g-repair01
+  cancel-in-progress: false
+jobs:
+  g-repair01:
+    name: Read-only EVM implementation and historical multiplier proof
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout isolated G_REPAIR01 branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: \${{ github.sha }}
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Set up Node 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Deterministic ABI self-test
+        run: python STEP01A_G_REPAIR01/scripts/g_repair01.py --self-test
+      - name: Read-only EIP-1967 and Arbitrum v4 historical proof
+        run: python STEP01A_G_REPAIR01/scripts/g_repair01.py --probe
+      - name: Independent Python validation
+        if: always()
+        run: python STEP01A_G_REPAIR01/scripts/g_repair01.py --validate
+      - name: Independent Node.js validation
+        if: always()
+        run: node STEP01A_G_REPAIR01/tests/verify.mjs
+      - name: Finalize checkpoint, Failure Memory, SHA256 and ZIP
+        if: always()
+        run: python STEP01A_G_REPAIR01/scripts/g_repair01.py --finalize
+      - name: Independent final manifest and package readback
+        if: always()
+        run: node STEP01A_G_REPAIR01/tests/verify.mjs --verify-final
+      - name: Upload evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TQQQ-STEP01A-G-REPAIR01-\${{ github.run_id }}
+          path: g-artifacts/
+          if-no-files-found: warn
+          retention-days: 14
