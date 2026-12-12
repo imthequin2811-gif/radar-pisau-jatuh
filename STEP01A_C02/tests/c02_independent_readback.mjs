@@ -19,7 +19,7 @@ function allowed(r){
    if(d.instId!=="XTQQQ-USDT"||!["1D","1Dutc","3D","3Dutc"].includes(d.bar)||d.limit!=="5")return false;
    const base=[["instId","XTQQQ-USDT"],["bar",d.bar],["limit","5"]];
    if(u.pathname==="/api/v5/market/candles")return JSON.stringify(q)===JSON.stringify(base);
-   return JSON.stringify(q)===JSON.stringify(base)||(q.length===4&&JSON.stringify(q.slice(0,3))===JSON.stringify(base)&&q[3][0]==="after"&&/^\\d+$/.test(q[3][1]));
+   return JSON.stringify(q)===JSON.stringify(base)||(q.length===4&&JSON.stringify(q.slice(0,3))===JSON.stringify(base)&&q[3][0]==="after"&&/^\d+$/.test(q[3][1]));
   }
   return false;
  }catch{return false;}
@@ -29,7 +29,7 @@ function validateRows(rows){
  if(!rows.length)return {ok:true,reason:"EMPTY_DATA"};
  const seen=new Set(),ts=[];
  for(const row of rows){
-  if(!Array.isArray(row)||row.length!==9||!/^\\d+$/.test(String(row[0])))return {ok:false,reason:"ROW_SCHEMA"};
+  if(!Array.isArray(row)||row.length!==9||!/^\d+$/.test(String(row[0])))return {ok:false,reason:"ROW_SCHEMA"};
   const vals=row.slice(1,8).map(Number);
   if(!vals.every(Number.isFinite))return {ok:false,reason:"NON_NUMERIC"};
   const [o,h,l,c,v,vc,vq]=vals;
@@ -92,8 +92,9 @@ function verifyFinal(){
   const b=fs.readFileSync(full);
   if(b.length!==expected.bytes||sha(b)!==expected.sha256)failures.push("hash/bytes "+rel);else verified++;
  }
- const cp=read("CHECKPOINT_LATEST.json"),node=read("NODE_VALIDATION.json");
- const ok=!failures.length&&cp.validation?.node_independent_validation===node.status&&node.status==="PASS";
+ const cp=read("CHECKPOINT_LATEST.json"),node=read("NODE_VALIDATION.json"),latest=read("LATEST_POINTER.json");
+ const cpBytes=fs.readFileSync(path.join(ROOT,"CHECKPOINT_LATEST.json"));
+ const ok=!failures.length&&cp.validation?.node_independent_validation===node.status&&node.status==="PASS"&&latest.checkpoint_sha256===sha(cpBytes)&&latest.parent_checkpoint_sha256===cp.parent.checkpoint_sha256;
  const out={status:ok?"PASS":"FAIL",verified_files:verified,failures,node_independent_validation:node.status,manifest_sha256:sha(fs.readFileSync(path.join(ROOT,"SHA256SUMS.json")))};
  console.log(JSON.stringify(out,null,2));
  return ok;
