@@ -45720,6 +45720,14 @@
     "has_buy_sell_data": true
   },
   {
+    "symbol": "CYPHBUSD.A",
+    "exchange": "A",
+    "symbol_on_exchange": "CYPHBUSDT",
+    "base_asset": "CYPHB",
+    "quote_asset": "USDT",
+    "has_buy_sell_data": true
+  },
+  {
     "symbol": "s132.H",
     "exchange": "H",
     "symbol_on_exchange": "@132",
