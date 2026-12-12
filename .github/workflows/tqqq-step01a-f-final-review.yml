@@ -1,0 +1,52 @@
+name: TQQQ STEP01A F Onchain and Final Acceptance
+on:
+  push:
+    branches:
+      - tqqq-step01a-f-final-review-20261212
+    paths:
+      - STEP01A_F/**
+      - .github/workflows/tqqq-step01a-f-final-review.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tqqq-step01a-f-final-review
+  cancel-in-progress: false
+jobs:
+  f-final-review:
+    name: Read-only onchain multiplier and final principle
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout isolated F branch
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Set up Node 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Deterministic parser self-tests
+        run: python STEP01A_F/scripts/onchain_probe_f.py --self-test
+      - name: Read-only API and onchain multiplier capture
+        run: python STEP01A_F/scripts/onchain_probe_f.py --probe
+      - name: Independent Python raw receipt and contract validation
+        run: python STEP01A_F/scripts/validate_f.py --validate
+      - name: Independent Node.js readback validation
+        run: node STEP01A_F/tests/f_independent_readback.cjs
+      - name: Finalize Final Principle checkpoint, Failure Memory, SHA256 and ZIP
+        run: python STEP01A_F/scripts/finalize_f.py
+      - name: Independent final manifest readback
+        run: node STEP01A_F/tests/f_independent_readback.cjs --verify-final
+      - name: Upload F evidence even if a packaging defect occurs
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TQQQ-STEP01A-F-FINAL-REVIEW-${{ github.run_id }}
+          path: f-artifacts/
+          if-no-files-found: error
+          retention-days: 14
