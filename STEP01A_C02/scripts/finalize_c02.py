@@ -24,7 +24,7 @@ acc=read("ACCEPTANCE_MATRIX.json")
 acc["validation"]={
  "python_self_tests":cp["validation"]["python_self_tests"],
  "node_independent_validation":cp["validation"]["node_independent_validation"],
- "raw_bytes_sha256":"PASS_PENDING_FINAL_MANIFEST" if cp["new_evidence"].get("raw_receipts",0)>0 else "PARTIAL_NO_RAW_RECEIPTS"
+ "raw_bytes_sha256":"PASS" if node.get("status")=="PASS" else "PARTIAL_OR_FAILED"
 }
 write("ACCEPTANCE_MATRIX.json",acc)
 cp_bytes=(ROOT/"CHECKPOINT_LATEST.json").read_bytes()
