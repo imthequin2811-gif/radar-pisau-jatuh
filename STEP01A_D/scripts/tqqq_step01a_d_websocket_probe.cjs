@@ -55,7 +55,7 @@ async function main(){
    fs.writeFileSync(path.join(OUT,pp),JSON.stringify(msg===null?{text:f.payload.toString("utf8"),parse_error:parseError}:msg,null,2)+"\n");
    r.frames.push({index:r.frames.length+1,opcode:f.opcode,fin:f.fin,masked:f.masked,raw_file:rp,parsed_file:pp,raw_bytes:f.raw.length,raw_sha256:sha(f.raw),received_at_utc:iso()});return msg;
   }
-  s.write(clientFrame(1,Buffer.from(JSON.stringify({id:"D01-READONLY-001",op:"subscribe",args:[{channel:"tickers",instId:INST}]}))));r.subscription_sent_at_utc=iso();
+  r.subscription_request_id="D01READONLY001";s.write(clientFrame(1,Buffer.from(JSON.stringify({id:r.subscription_request_id,op:"subscribe",args:[{channel:"tickers",instId:INST}]}))));r.subscription_sent_at_utc=iso();
   const deadline=Date.now()+20000;
   while(Date.now()<deadline&&(!r.subscription_ack||!r.ticker_frame)){
    const f=await readFrame(deadline-Date.now());if(!f)break;
