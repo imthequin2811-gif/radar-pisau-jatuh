@@ -60,6 +60,13 @@ def first_success(candidates,label,method,params):
   if item.get("http_status")==200 and isinstance(obj,dict) and "error" not in obj and obj.get("result") is not None:
    return item,obj,attempts
  return (ledger[-1] if ledger else None),None,attempts
+def decode_get_current_multiplier(raw):
+ if not isinstance(raw,str) or not raw.startswith("0x"): raise ValueError("eth_call result is not hex")
+ data=raw[2:]
+ if len(data)!=192: raise ValueError("getCurrentMultiplier ABI result must contain exactly 3 uint256 words")
+ words=[int(data[i:i+64],16) for i in range(0,len(data),64)]
+ scaled=Decimal(words[0])/Decimal(10**18)
+ return {"abi_output_word_count":len(words),"raw_return_words_uint256":[str(x) for x in words],"raw_current_multiplier_uint256":str(words[0]),"decoded_multiplier_1e18":str(scaled),"opaque_return_words_uint256":[str(x) for x in words[1:]]}
 def evm_chain(name,chain_id,urls,expected):
  out={"network":name,"expected_chain_id":chain_id,"contract":EVM_ADDRESS,"method":"getCurrentMultiplier()","selector":GET_CURRENT_MULTIPLIER_SELECTOR,"rpc_attempts":{}}
  vals={}
@@ -78,14 +85,13 @@ def evm_chain(name,chain_id,urls,expected):
  code=vals.get("eth_getCode")
  out["contract_code_nonempty"]=bool(code and code not in ("0x","0x0"))
  out["eth_call_result"]=vals.get("eth_call")
+ out["api_expected_multiplier"]=str(expected) if expected is not None else None
  try:
-  raw_int=int(vals["eth_call"],16)
-  out["raw_return_uint256"]=str(raw_int)
-  decoded=Decimal(raw_int)/Decimal(10**18)
-  out["decoded_multiplier_1e18"]=str(decoded)
-  out["matches_api_multiplier"]=abs(decoded-dec(expected))<=TOL
- except Exception:
-  out["raw_return_uint256"]=None;out["decoded_multiplier_1e18"]=None;out["matches_api_multiplier"]=False
+  decoded=decode_get_current_multiplier(vals.get("eth_call"))
+  out.update(decoded)
+  out["matches_api_multiplier"]=expected is not None and abs(Decimal(decoded["decoded_multiplier_1e18"])-dec(expected))<=TOL
+ except Exception as e:
+  out.update({"abi_output_word_count":None,"raw_return_words_uint256":None,"raw_current_multiplier_uint256":None,"decoded_multiplier_1e18":None,"opaque_return_words_uint256":None,"matches_api_multiplier":False,"decode_error":str(e)[:300]})
  out["status"]="PASS" if out["chain_id"]==chain_id and out["contract_code_nonempty"] and out["matches_api_multiplier"] else "PARTIAL"
  return out
 def parse_solana_scaled_ui(data,block_time):
@@ -109,14 +115,14 @@ def parse_solana_scaled_ui(data,block_time):
  return found,tlv
 def main():
  api={}
- for net in ("Ethereum","Solana"):
+ for net in ("Ethereum","Arbitrum","Solana"):
   item,obj=request(API+"/public/assets/TQQQx/multiplier?network="+urllib.parse.quote(net,safe=""),"API_CURRENT_MULTIPLIER_"+net)
   d=(obj or {}).get("data",obj or {})
   api[net]={"http_status":item.get("http_status"),"raw_sha256":item.get("raw_sha256"),"currentMultiplier":d.get("currentMultiplier"),"newMultiplier":d.get("newMultiplier"),"activationDateTime":d.get("activationDateTime"),"reason":d.get("reason"),"response_fields":sorted(d.keys()) if isinstance(d,dict) else []}
- # EVM read-only contract calls; primary and independent fallback RPCs.
+ # EVM read-only contract calls; each chain is compared to its own fresh issuer API receipt.
  evm={
-  "Ethereum":evm_chain("Ethereum",1,["https://ethereum-rpc.publicnode.com","https://eth.llamarpc.com"],api["Ethereum"].get("currentMultiplier") or EXPECTED_E_MULTIPLIER),
-  "Arbitrum":evm_chain("Arbitrum",42161,["https://arbitrum-one-rpc.publicnode.com","https://arb1.arbitrum.io/rpc"],api["Ethereum"].get("currentMultiplier") or EXPECTED_E_MULTIPLIER)
+  "Ethereum":evm_chain("Ethereum",1,["https://ethereum-rpc.publicnode.com","https://eth.llamarpc.com"],api["Ethereum"].get("currentMultiplier")),
+  "Arbitrum":evm_chain("Arbitrum",42161,["https://arbitrum-one-rpc.publicnode.com","https://arb1.arbitrum.io/rpc"],api["Arbitrum"].get("currentMultiplier"))
  }
  # Solana Token-2022 Scaled UI Amount extension read; no transaction or signature.
  sol_item,sol_obj,sol_attempts=first_success(["https://api.mainnet-beta.solana.com","https://solana-rpc.publicnode.com"],"SOLANA_TQQQX_GET_ACCOUNT_INFO","getAccountInfo",[SOL_MINT,{"encoding":"base64","commitment":"confirmed"}])
@@ -145,7 +151,7 @@ def main():
  sol["status"]="PASS" if sol.get("owner")==TOKEN_2022_OWNER and sol.get("scaled_ui_amount_extension") and sol.get("matches_api_multiplier") else "PARTIAL"
  evm_all=all(x.get("status")=="PASS" for x in evm.values())
  sol_ok=sol.get("status")=="PASS"
- api_ok=all(x.get("http_status")==200 and x.get("currentMultiplier") is not None for x in api.values())
+ api_ok=len(api)==3 and all(x.get("http_status")==200 and x.get("currentMultiplier") is not None for x in api.values())
  report={"id":"TQQQ_STEP01A_F_ONCHAIN_AND_FRESHNESS_REPORT","created_at_utc":utc(),"parent_E_checkpoint_sha256":E_CHECKPOINT_SHA,"parent_E_package_sha256":E_PACKAGE_SHA,"parent_E_artifact_sha256":E_ARTIFACT_SHA,"parent_E_run_id":E_RUN_ID,"api_current_multiplier_receipts":api,"evm_onchain_reads":evm,"solana_onchain_read":sol,"api_fresh_receipts_ok":api_ok,"evm_onchain_parity":evm_all,"solana_onchain_parity":sol_ok,"onchain_networks_verified":sum(1 for x in evm.values() if x.get("status")=="PASS")+(1 if sol_ok else 0),"onchain_networks_total":3,"onchain_parity_status":"PASS" if evm_all and sol_ok else "PARTIAL","freshness_D26":{"status":"UNKNOWN_NO_PROVIDER_SPECIFIC_PRODUCTION_SLA","numeric_TTL_seconds":None,"provider_last_updated_field_present":False,"evidence":"The public multiplier response exposes currentMultiplier, newMultiplier, activationDateTime and reason but no provider last-updated timestamp or documented maximum-age/SLA. HTTP Date and local receipt time do not establish data-generation time.","no_threshold_invented":True},"read_only":{"api_key_used":False,"authentication_used":False,"json_rpc_methods_only":["eth_chainId","eth_blockNumber","eth_getCode","eth_call","getAccountInfo","getBlockTime"],"transactions_sent":False,"wallets_used":False,"signatures_created":False,"orders_sent":False,"price_data_endpoint_called":False,"canonical_MI_write":False,"Radar_write":False},"e_parent_data_quality":{"status":"PARTIAL","missing_corporate_action_history_event":{"effectiveTimeUtc":"2026-03-25T11:20:00.000Z","reason":"Dividend","previousMultiplier":2.003444222081451,"multiplier":2.0057467223799272},"stale_upcoming_event_effective_times":["2026-06-24T00:30:00.000Z","2026-09-23T04:00:00.000Z"]},"production_eligibility":"BLOCKED"}
  put("F_ONCHAIN_AND_FRESHNESS_REPORT.json",report)
  put("F_RECEIPT_LEDGER.json",{"id":"TQQQ_STEP01A_F_RECEIPT_LEDGER","created_at_utc":utc(),"entries":ledger})
@@ -153,6 +159,10 @@ def main():
 if "--self-test" in sys.argv:
  assert GET_CURRENT_MULTIPLIER_SELECTOR=="0x2b63c300"
  assert len(E_CHECKPOINT_SHA)==64 and len(E_PACKAGE_SHA)==64
+ sample="0x"+format(int(Decimal("2.0116905979372675")*Decimal(10**18)),"064x")+format(1,"064x")+format(6,"064x")
+ decoded=decode_get_current_multiplier(sample)
+ assert decoded["abi_output_word_count"]==3 and decoded["decoded_multiplier_1e18"]=="2.0116905979372675"
+ assert decoded["opaque_return_words_uint256"]==["1","6"]
  sample=bytearray(166+4+56);sample[166:168]=(25).to_bytes(2,"little");sample[168:170]=(56).to_bytes(2,"little")
  sample[170+32:170+40]=struct.pack("<d",2.5);sample[170+40:170+48]=struct.pack("<q",2**62);sample[170+48:170+56]=struct.pack("<d",0.0)
  ext,_=parse_solana_scaled_ui(bytes(sample),100)

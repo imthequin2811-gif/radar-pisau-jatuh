@@ -15,6 +15,12 @@ if(process.argv.includes("--verify-final")){
  if(p.status!=="PASS")bad.push("Python validation");
  if(r.read_only.transactions_sent!==false||r.read_only.signatures_created!==false||r.read_only.orders_sent!==false)bad.push("read-only lock");
  if(ledger.some(x=>!x.raw_sha256))bad.push("raw hash missing");
- const out={id:"TQQQ_STEP01A_F_NODE_VALIDATION",status:bad.length?"FAIL":"PASS",passed:4-bad.length,failed:bad.length,failures:bad,validated_at_utc:new Date().toISOString()};
+ for(const name of ["Ethereum","Arbitrum"]){
+  const v=r.evm_onchain_reads?.[name],a=r.api_current_multiplier_receipts?.[name];
+  if(!v||v.status!=="PASS"||v.abi_output_word_count!==3||!v.matches_api_multiplier)bad.push(name+" ABI/API parity");
+  if(!a||a.http_status!==200||a.currentMultiplier==null)bad.push(name+" fresh API receipt");
+ }
+ if(r.solana_onchain_read?.status!=="PASS"||!r.solana_onchain_read?.matches_api_multiplier)bad.push("Solana API/onchain parity");
+ const out={id:"TQQQ_STEP01A_F_NODE_VALIDATION",status:bad.length?"FAIL":"PASS",passed:7-bad.length,failed:bad.length,failures:bad,validated_at_utc:new Date().toISOString()};
  fs.writeFileSync(path.join(R,"NODE_VALIDATION.json"),JSON.stringify(out,null,2)+"\n");console.log(JSON.stringify(out));if(bad.length)process.exitCode=1;
 }

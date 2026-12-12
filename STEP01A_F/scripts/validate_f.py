@@ -28,6 +28,9 @@ def validate():
  for name,v in evm.items():
   add("evm_"+name+"_chain_id","PASS" if v.get("chain_id")==v.get("expected_chain_id") else "NOT_OBSERVED_OR_FAIL",v.get("chain_id"))
   add("evm_"+name+"_contract_code","PASS" if v.get("contract_code_nonempty") else "NOT_OBSERVED")
+  add("evm_"+name+"_abi_output_three_words","PASS" if v.get("abi_output_word_count")==3 else "NOT_OBSERVED",v.get("abi_output_word_count"))
+  api_value=(r.get("api_current_multiplier_receipts",{}).get(name) or {}).get("currentMultiplier")
+  add("evm_"+name+"_chain_specific_api_receipt","PASS" if api_value is not None and (r.get("api_current_multiplier_receipts",{}).get(name) or {}).get("http_status")==200 else "NOT_OBSERVED")
   add("evm_"+name+"_multiplier_parity","PASS" if v.get("matches_api_multiplier") else "NOT_OBSERVED",v.get("decoded_multiplier_1e18"))
  sol=r.get("solana_onchain_read",{})
  add("solana_token2022_owner","PASS" if sol.get("owner")==sol.get("expected_owner") else "NOT_OBSERVED")
