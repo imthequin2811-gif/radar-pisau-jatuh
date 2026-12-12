@@ -92,7 +92,7 @@ def fetch(receipt_id,path,pairs):
   rp=RAW/(receipt_id+".raw")
   rp.parent.mkdir(parents=True,exist_ok=True)
   rp.write_bytes(body)
-  raw_path=rp.as_posix()
+  raw_path=rp.relative_to(ROOT).as_posix()
   digest=sha(body)
   try:
    parsed=json.loads(body.decode("utf-8"))
@@ -260,6 +260,7 @@ def probe():
   "instrument_metadata":ident,"ticker_status":ticker_status,
   "ticker_receipt_id":ticker["receipt"]["receipt_id"] if ticker else None,
   "ticker_provider_ts":ticker_ts,"ticker_age_at_assessment_ms":ticker_age,
+  "ticker_projection":({k:ticker_row.get(k) for k in ("instId","last","lastSz","askPx","askSz","bidPx","bidSz","open24h","high24h","low24h","volCcy24h","vol24h","ts") if k in ticker_row} if ticker_row else None),
   "ticker_freshness_threshold":"UNDEFINED_BY_D26_TTL_CONTRACT",
   "ticker_freshness_disposition":"MEASURED_NOT_GATED" if ticker_age is not None else "NOT_MEASURABLE",
   "bars":bar_report,"current_candle_status":candle_status,"history_status":history_status,
@@ -311,7 +312,9 @@ def probe():
  "- Freshness ages are measured, but D26 has no verified TTL/SLA; do not promote freshness to PASS.",
  "- Keep 1D/1Dutc/3D/3Dutc separate; no 7TF aggregation or anchor selection.",
  "- Keep OKX XTQQQ Spot, NASDAQ-native TQQQ ETF and Backed TQQQx issuer lane separate.",
- "- All requests are public HTTPS GET only; redirects denied; zero private/order endpoints."
+ "- All requests are public HTTPS GET only; redirects denied; zero private/order endpoints.",
+ "- Run 48904144501: checkout ref expression was accidentally escaped; checkout failed before provider requests. Corrected workflow expression.",
+ "- Run 48904421563: provider requests and raw captures succeeded; Node validator exposed a double-prefixed raw_file path. Corrected receipts to store paths relative to the package root before acceptance."
  ]
  (ROOT/"FAILURE_MEMORY_DELTA.md").write_text("\n".join(fm)+"\n",encoding="utf-8")
  print(json.dumps({"status":c02_status,"request_count":len(calls),"raw_receipts":ledger["raw_provider_receipts"],"ticker_status":ticker_status,"candle_status":candle_status,"history_status":history_status,"bars":bar_report,"freshness_ttl":"UNKNOWN_BLOCKED_D26"},indent=2))
