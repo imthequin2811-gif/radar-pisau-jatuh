@@ -26,7 +26,7 @@ jobs:
       - name: Checkout isolated C02 branch only
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: \${{ github.sha }}
+          ref: ${{ github.sha }}
 
       - name: Set up Python 3.12
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
@@ -62,7 +62,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: TQQQ-STEP01A-C02-OKX-READONLY-\${{ github.run_id }}
+          name: TQQQ-STEP01A-C02-OKX-READONLY-${{ github.run_id }}
           path: c02-artifacts/
           if-no-files-found: error
           retention-days: 14
