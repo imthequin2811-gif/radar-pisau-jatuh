@@ -63,22 +63,42 @@ def find_networks(obj):
   elif isinstance(x,list):
    for y in x:walk(y)
  walk(obj);return sorted(set(found))
+def extract_embedded_spec(js):
+ m=re.search(r'\bvar\s+options\s*=\s*',js)
+ if not m:raise ValueError("swagger_options_object_not_found")
+ st=m.end();depth=0;inside=False;escape=False;end=None
+ for i,ch in enumerate(js[st:],st):
+  if inside:
+   if escape:escape=False
+   elif ch=="\\":escape=True
+   elif ch=='"':inside=False
+  else:
+   if ch=='"':inside=True
+   elif ch=="{":depth+=1
+   elif ch=="}":
+    depth-=1
+    if depth==0:end=i+1;break
+ if end is None:raise ValueError("swagger_options_object_unterminated")
+ opts=json.loads(js[st:end])
+ spec=opts.get("swaggerDoc")
+ if not isinstance(spec,dict) or not spec.get("paths"):raise ValueError("embedded_swaggerDoc_missing_paths")
+ return spec
 def main():
  ledger=[]
  schema={"id":"BACKED_XSTOCKS_API_V2_SCHEMA","docs_page":DOCS_PAGE,"retrieved_at_utc":utc(),"status":"NOT_RETRIEVED"}
  page_item,page_obj,page_body=fetch(DOCS_PAGE,"BACKED_SWAGGER_DOCS_PAGE",R/"docs"/"SWAGGER_DOCS_PAGE.raw.html","text/html")
  ledger.append(page_item)
  if page_body is None:
-  schema["error"]="Official docs page unavailable; no spec or metadata endpoint called."
+  schema["error"]="Official docs page unavailable; no metadata endpoint called."
   put("docs/OPENAPI_V2_PROJECTION.json",schema)
-  report={"id":"TQQQ_STEP01A_E_METADATA_TRANSPORT_REPORT","status":"PARTIAL_DOCS_PAGE_UNAVAILABLE","docs":schema,"schema_discovery":{},"entries":ledger,"parent_D_checkpoint_sha256":PARENT_D_SHA,"parent_D_package_sha256":PARENT_D_PACKAGE_SHA,"no_api_key":True,"no_price_data_endpoint_called":True,"no_trading_or_order_endpoint_called":True,"freshness_D26":"UNKNOWN_NO_PROVIDER_SPECIFIC_PRODUCTION_SLA","production_eligibility":"BLOCKED"}
+  report={"id":"TQQQ_STEP01A_E_METADATA_TRANSPORT_REPORT","status":"PARTIAL_DOCS_PAGE_UNAVAILABLE","docs":schema,"entries":ledger,"parent_D_checkpoint_sha256":PARENT_D_SHA,"parent_D_package_sha256":PARENT_D_PACKAGE_SHA,"no_api_key":True,"no_price_data_endpoint_called":True,"no_trading_or_order_endpoint_called":True,"freshness_D26":"UNKNOWN_NO_PROVIDER_SPECIFIC_PRODUCTION_SLA","production_eligibility":"BLOCKED"}
   put("RECEIPT_LEDGER.json",{"id":"TQQQ_STEP01A_E_RECEIPT_LEDGER","entries":ledger});put("E_METADATA_TRANSPORT_REPORT.json",report);print(json.dumps({"status":report["status"]}));return
  html=page_body.decode("utf-8","replace")
  sm=re.search(r'<script[^>]+src=["\']([^"\']*swagger-ui-init\.js[^"\']*)["\']',html,re.I)
  if not sm:
-  schema["error"]="Docs page contained no swagger-ui-init.js reference; no guessed spec URL or metadata endpoint used."
+  schema["error"]="Docs page contained no swagger-ui-init.js reference; no guessed schema or metadata endpoint used."
   put("docs/OPENAPI_V2_PROJECTION.json",schema)
-  report={"id":"TQQQ_STEP01A_E_METADATA_TRANSPORT_REPORT","status":"PARTIAL_SCHEMA_DISCOVERY_NO_INIT_REFERENCE","docs":schema,"schema_discovery":{"docs_html_sha256":page_item.get("raw_sha256")},"entries":ledger,"parent_D_checkpoint_sha256":PARENT_D_SHA,"parent_D_package_sha256":PARENT_D_PACKAGE_SHA,"no_api_key":True,"no_price_data_endpoint_called":True,"no_trading_or_order_endpoint_called":True,"freshness_D26":"UNKNOWN_NO_PROVIDER_SPECIFIC_PRODUCTION_SLA","production_eligibility":"BLOCKED"}
+  report={"id":"TQQQ_STEP01A_E_METADATA_TRANSPORT_REPORT","status":"PARTIAL_SCHEMA_DISCOVERY_NO_INIT_REFERENCE","docs":schema,"entries":ledger,"parent_D_checkpoint_sha256":PARENT_D_SHA,"parent_D_package_sha256":PARENT_D_PACKAGE_SHA,"no_api_key":True,"no_price_data_endpoint_called":True,"no_trading_or_order_endpoint_called":True,"freshness_D26":"UNKNOWN_NO_PROVIDER_SPECIFIC_PRODUCTION_SLA","production_eligibility":"BLOCKED"}
   put("RECEIPT_LEDGER.json",{"id":"TQQQ_STEP01A_E_RECEIPT_LEDGER","entries":ledger});put("E_METADATA_TRANSPORT_REPORT.json",report);print(json.dumps({"status":report["status"]}));return
  init_url=urllib.parse.urljoin(DOCS_PAGE,sm.group(1))
  if urllib.parse.urlparse(init_url).scheme!="https" or urllib.parse.urlparse(init_url).hostname!="api.backed.fi":
@@ -89,36 +109,26 @@ def main():
  init_item,_,init_body=fetch(init_url,"BACKED_SWAGGER_UI_INIT",R/"docs"/"SWAGGER_UI_INIT.raw.js","text/javascript")
  ledger.append(init_item)
  if init_body is None:
-  schema["error"]="Swagger init script not retrieved; no spec URL guessed."
-  spec_url=None;init_text=""
- else:
-  init_text=init_body.decode("utf-8","replace")
-  candidates=[]
-  for pat in (r'(?i)\burl\s*:\s*["\']([^"\']+)["\']',r'(?i)\bconfigUrl\s*:\s*["\']([^"\']+)["\']'):
-   candidates.extend(re.findall(pat,init_text))
-  candidates=[urllib.parse.urljoin(init_url,x) for x in candidates if re.search(r'(openapi|swagger|spec|\.json)',x,re.I)]
-  spec_url=next((x for x in candidates if urllib.parse.urlparse(x).scheme=="https" and urllib.parse.urlparse(x).hostname=="api.backed.fi"),None)
- if not spec_url:
-  schema["error"]="No same-origin HTTPS OpenAPI JSON URL found in the official Swagger UI init configuration; no metadata endpoint called."
+  schema["error"]="Swagger init script unavailable; no metadata endpoint called."
   put("docs/OPENAPI_V2_PROJECTION.json",schema)
-  report={"id":"TQQQ_STEP01A_E_METADATA_TRANSPORT_REPORT","status":"PARTIAL_SCHEMA_URL_NOT_DISCOVERED","docs":schema,"schema_discovery":{"init_url":init_url,"init_sha256":init_item.get("raw_sha256"),"url_candidates":candidates if init_body is not None else []},"entries":ledger,"parent_D_checkpoint_sha256":PARENT_D_SHA,"parent_D_package_sha256":PARENT_D_PACKAGE_SHA,"no_api_key":True,"no_price_data_endpoint_called":True,"no_trading_or_order_endpoint_called":True,"freshness_D26":"UNKNOWN_NO_PROVIDER_SPECIFIC_PRODUCTION_SLA","production_eligibility":"BLOCKED"}
+  report={"id":"TQQQ_STEP01A_E_METADATA_TRANSPORT_REPORT","status":"PARTIAL_SWAGGER_INIT_UNAVAILABLE","docs":schema,"schema_discovery":{"init_url":init_url},"entries":ledger,"parent_D_checkpoint_sha256":PARENT_D_SHA,"parent_D_package_sha256":PARENT_D_PACKAGE_SHA,"no_api_key":True,"no_price_data_endpoint_called":True,"no_trading_or_order_endpoint_called":True,"freshness_D26":"UNKNOWN_NO_PROVIDER_SPECIFIC_PRODUCTION_SLA","production_eligibility":"BLOCKED"}
   put("RECEIPT_LEDGER.json",{"id":"TQQQ_STEP01A_E_RECEIPT_LEDGER","entries":ledger});put("E_METADATA_TRANSPORT_REPORT.json",report);print(json.dumps({"status":report["status"]}));return
- spec_item,ds,spec_body=fetch(spec_url,"BACKED_OPENAPI_SPEC_FROM_UI_CONFIG",R/"docs"/"OPENAPI_SPEC.raw.json")
- ledger.append(spec_item)
- if not isinstance(ds,dict) or not ds.get("paths"):
-  schema.update({"status":"NOT_RETRIEVED","spec_url":spec_url,"error":"Swagger UI configured URL did not return an OpenAPI JSON object with paths."})
+ try:ds=extract_embedded_spec(init_body.decode("utf-8","replace"))
+ except Exception as e:
+  schema["error"]="Official Swagger init did not contain a parseable embedded swaggerDoc: "+str(e)
   put("docs/OPENAPI_V2_PROJECTION.json",schema)
-  report={"id":"TQQQ_STEP01A_E_METADATA_TRANSPORT_REPORT","status":"PARTIAL_SCHEMA_UNAVAILABLE","docs":schema,"schema_discovery":{"init_url":init_url,"spec_url":spec_url,"init_sha256":init_item.get("raw_sha256")},"entries":ledger,"parent_D_checkpoint_sha256":PARENT_D_SHA,"parent_D_package_sha256":PARENT_D_PACKAGE_SHA,"no_api_key":True,"no_price_data_endpoint_called":True,"no_trading_or_order_endpoint_called":True,"freshness_D26":"UNKNOWN_NO_PROVIDER_SPECIFIC_PRODUCTION_SLA","production_eligibility":"BLOCKED"}
-  put("RECEIPT_LEDGER.json",{"id":"TQQQ_STEP01A_E_RECEIPT_LEDGER","entries":ledger});put("E_METADATA_TRANSPORT_REPORT.json",report);print(json.dumps({"status":report["status"],"spec_url":spec_url}));return
+  report={"id":"TQQQ_STEP01A_E_METADATA_TRANSPORT_REPORT","status":"PARTIAL_EMBEDDED_SCHEMA_PARSE_FAILED","docs":schema,"schema_discovery":{"init_url":init_url,"init_sha256":init_item.get("raw_sha256")},"entries":ledger,"parent_D_checkpoint_sha256":PARENT_D_SHA,"parent_D_package_sha256":PARENT_D_PACKAGE_SHA,"no_api_key":True,"no_price_data_endpoint_called":True,"no_trading_or_order_endpoint_called":True,"freshness_D26":"UNKNOWN_NO_PROVIDER_SPECIFIC_PRODUCTION_SLA","production_eligibility":"BLOCKED"}
+  put("RECEIPT_LEDGER.json",{"id":"TQQQ_STEP01A_E_RECEIPT_LEDGER","entries":ledger});put("E_METADATA_TRANSPORT_REPORT.json",report);print(json.dumps({"status":report["status"]}));return
+ (R/"docs"/"OPENAPI_SPEC_EMBEDDED.json").write_text(json.dumps(ds,indent=2)+"\n")
  base=build_base(ds);paths={};ops={}
  for key,suffix in ALLOWED_SUFFIXES.items():
   p,op=find_path(ds,suffix)
   if p:paths[key]=p;ops[key]=op
  missing=[k for k in ALLOWED_SUFFIXES if k not in paths]
- schema.update({"status":"PASS","spec_url":spec_url,"openapi":ds.get("openapi"),"api_version":(ds.get("info") or {}).get("version"),"title":(ds.get("info") or {}).get("title"),"servers":ds.get("servers") or [],"path_count":len(ds.get("paths") or {}),"api_base_url":base,"resolved_paths":paths,"missing_paths":missing,"network_parameters":{k:[x.get("name") for x in get_params(ops.get(k))] for k in ops}})
+ schema.update({"status":"PASS","schema_source":"official Swagger UI init embedded swaggerDoc","swagger_init_url":init_url,"swagger_init_sha256":init_item.get("raw_sha256"),"openapi":ds.get("openapi"),"api_version":(ds.get("info") or {}).get("version"),"title":(ds.get("info") or {}).get("title"),"servers":ds.get("servers") or [],"path_count":len(ds.get("paths") or {}),"api_base_url":base,"resolved_paths":paths,"missing_paths":missing,"network_parameters":{k:[{"name":x.get("name"),"in":x.get("in"),"required":x.get("required",False)} for x in (ops.get(k) or {}).get("parameters",[])] for k in ops}})
  put("docs/OPENAPI_V2_PROJECTION.json",schema)
  if missing:
-  report={"id":"TQQQ_STEP01A_E_METADATA_TRANSPORT_REPORT","status":"PARTIAL_SCHEMA_PATHS_MISSING","docs":schema,"schema_discovery":{"init_url":init_url,"spec_url":spec_url},"entries":ledger,"parent_D_checkpoint_sha256":PARENT_D_SHA,"parent_D_package_sha256":PARENT_D_PACKAGE_SHA,"no_api_key":True,"no_price_data_endpoint_called":True,"no_trading_or_order_endpoint_called":True,"freshness_D26":"UNKNOWN_NO_PROVIDER_SPECIFIC_PRODUCTION_SLA","production_eligibility":"BLOCKED"}
+  report={"id":"TQQQ_STEP01A_E_METADATA_TRANSPORT_REPORT","status":"PARTIAL_SCHEMA_PATHS_MISSING","docs":schema,"schema_discovery":{"init_url":init_url},"entries":ledger,"parent_D_checkpoint_sha256":PARENT_D_SHA,"parent_D_package_sha256":PARENT_D_PACKAGE_SHA,"no_api_key":True,"no_price_data_endpoint_called":True,"no_trading_or_order_endpoint_called":True,"freshness_D26":"UNKNOWN_NO_PROVIDER_SPECIFIC_PRODUCTION_SLA","production_eligibility":"BLOCKED"}
   put("RECEIPT_LEDGER.json",{"id":"TQQQ_STEP01A_E_RECEIPT_LEDGER","entries":ledger});put("E_METADATA_TRANSPORT_REPORT.json",report);print(json.dumps({"status":report["status"],"missing":missing}));return
  def request_key(key,params=None,tag=None):
   path=paths[key].replace("{symbol}",urllib.parse.quote("TQQQx",safe=""))
@@ -130,9 +140,13 @@ def main():
  _,asset=request_key("asset",tag="BACKED_ASSET_TQQQX")
  networks=find_networks(asset) if asset is not None else []
  def call_multiplier(key,prefix):
-  paramspec=get_params(ops[key]);has_network=any(x.get("name")=="network" for x in paramspec) or "{network}" in paths[key]
-  if has_network and networks:
+  paramspec=(ops[key] or {}).get("parameters",[])
+  network_required=any(x.get("name")=="network" and x.get("required") for x in paramspec)
+  network_supported=any(x.get("name")=="network" for x in paramspec) or "{network}" in paths[key]
+  if network_supported and networks:
    for net in networks:request_key(key,{"network":net},prefix+"_"+urllib.parse.quote(net,safe="").replace("%","_"))
+  elif network_required:
+   ledger.append({"id":prefix,"method":"GET","request_url":None,"classification":"NOT_CALLED_REQUIRED_NETWORK_NOT_RESOLVED","network_values":networks})
   else:request_key(key,tag=prefix)
  call_multiplier("multiplier","BACKED_MULTIPLIER_TQQQX")
  call_multiplier("multiplier_history","BACKED_MULTIPLIER_HISTORY_TQQQX")
@@ -144,9 +158,9 @@ def main():
  call_actions("corporate_actions_upcoming","BACKED_CORPORATE_ACTIONS_UPCOMING")
  all_endpoints={k:any(x.get("id","").startswith(prefix) and x.get("http_status")==200 for x in ledger) for k,prefix in [("asset","BACKED_ASSET_TQQQX"),("multiplier","BACKED_MULTIPLIER_TQQQX"),("multiplier_history","BACKED_MULTIPLIER_HISTORY_TQQQX"),("corporate_actions_history","BACKED_CORPORATE_ACTIONS_HISTORY"),("corporate_actions_upcoming","BACKED_CORPORATE_ACTIONS_UPCOMING")]}
  ok=sum(1 for x in ledger if x.get("http_status")==200 and x.get("raw_sha256"))
- report={"id":"TQQQ_STEP01A_E_METADATA_TRANSPORT_REPORT","created_at_utc":utc(),"status":"PASS_METADATA_RECEIPTS" if all(all_endpoints.values()) else "PARTIAL_METADATA_RECEIPTS","provider":"Backed xStocks","api_version":schema.get("api_version"),"api_base_url":base,"symbol":"TQQQx","endpoints":all_endpoints,"networks_reported_by_asset_metadata":networks,"docs":schema,"schema_discovery":{"init_url":init_url,"spec_url":spec_url},"successful_http_200_receipts":ok,"receipt_count":len(ledger),"receipts":ledger,"parent_D_checkpoint_sha256":PARENT_D_SHA,"parent_D_package_sha256":PARENT_D_PACKAGE_SHA,"no_api_key":True,"no_price_data_endpoint_called":True,"no_trading_or_order_endpoint_called":True,"freshness_D26":"UNKNOWN_NO_PROVIDER_SPECIFIC_PRODUCTION_SLA","production_eligibility":"BLOCKED"}
+ report={"id":"TQQQ_STEP01A_E_METADATA_TRANSPORT_REPORT","created_at_utc":utc(),"status":"PASS_METADATA_RECEIPTS" if all(all_endpoints.values()) else "PARTIAL_METADATA_RECEIPTS","provider":"Backed xStocks","api_version":schema.get("api_version"),"api_base_url":base,"symbol":"TQQQx","endpoints":all_endpoints,"networks_reported_by_asset_metadata":networks,"docs":schema,"schema_discovery":{"init_url":init_url,"embedded_spec_sha256":sha(json.dumps(ds,separators=(",",":"),ensure_ascii=False).encode())},"successful_http_200_receipts":ok,"receipt_count":len(ledger),"receipts":ledger,"parent_D_checkpoint_sha256":PARENT_D_SHA,"parent_D_package_sha256":PARENT_D_PACKAGE_SHA,"no_api_key":True,"no_price_data_endpoint_called":True,"no_trading_or_order_endpoint_called":True,"freshness_D26":"UNKNOWN_NO_PROVIDER_SPECIFIC_PRODUCTION_SLA","production_eligibility":"BLOCKED"}
  put("RECEIPT_LEDGER.json",{"id":"TQQQ_STEP01A_E_RECEIPT_LEDGER","created_at_utc":utc(),"entries":ledger});put("E_METADATA_TRANSPORT_REPORT.json",report)
- print(json.dumps({"status":report["status"],"http200":ok,"receipt_count":len(ledger),"endpoints":all_endpoints,"networks":networks,"spec_url":spec_url}))
+ print(json.dumps({"status":report["status"],"http200":ok,"receipt_count":len(ledger),"endpoints":all_endpoints,"networks":networks,"api_version":schema.get("api_version")}))
 if "--self-test" in sys.argv:
  assert len(ALLOWED_SUFFIXES)==5 and all("/price-data" not in x for x in ALLOWED_SUFFIXES.values())
  assert sha(b"abc")=="ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
