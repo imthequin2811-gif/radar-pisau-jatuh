@@ -20,7 +20,7 @@ jobs:
       - name: Checkout isolated provider branch
         uses: actions/checkout@v4
         with:
-          ref: \${{ github.ref_name }}
+          ref: ${{ github.ref_name }}
           fetch-depth: 1
 
       - name: Set up Python
