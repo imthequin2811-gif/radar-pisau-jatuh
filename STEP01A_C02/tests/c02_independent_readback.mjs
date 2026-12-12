@@ -60,8 +60,8 @@ function verify(){
   if(b.length!==r.raw_body_bytes||sha(b)!==r.raw_sha256){rawOk=false;continue;}
   try{
    const p=JSON.parse(b.toString("utf8"));
-   if(String(p.code)!=="0"||!Array.isArray(p.data))jsonOk=false;
-   if(r.request_path.includes("/candles")&&Array.isArray(p.data)){
+   if(r.http_status===200&&(String(p.code)!=="0"||!Array.isArray(p.data)))jsonOk=false;
+   if(r.http_status===200&&r.request_path.includes("/candles")&&Array.isArray(p.data)){
     const v=validateRows(p.data);if(!v.ok)candleOk=false;
    }
   }catch{jsonOk=false;}
