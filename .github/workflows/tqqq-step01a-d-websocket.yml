@@ -1,0 +1,53 @@
+name: TQQQ STEP01A D Independent OKX WebSocket Qualification
+on:
+  push:
+    branches:
+      - tqqq-step01a-d-websocket-20261212
+    paths:
+      - STEP01A_D/**
+      - .github/workflows/tqqq-step01a-d-websocket.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: tqqq-step01a-d-websocket
+  cancel-in-progress: false
+jobs:
+  d-independent-websocket:
+    name: Public OKX WSS ticker qualification port 443
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout isolated D branch only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Set up Node 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Node RFC6455 and frame self-tests
+        run: node STEP01A_D/scripts/tqqq_step01a_d_websocket_probe.mjs --self-test
+      - name: Python independent frame parser self-test
+        run: python STEP01A_D/scripts/validate_d.py --self-test
+      - name: Actual public WSS handshake, subscription and ticker frame
+        run: node STEP01A_D/scripts/tqqq_step01a_d_websocket_probe.mjs --probe
+      - name: Independent Python raw-byte and schema validation
+        run: python STEP01A_D/scripts/validate_d.py --validate
+      - name: Independent Node.js validation
+        run: node STEP01A_D/tests/d_independent_readback.mjs
+      - name: Finalize D checkpoint, SHA256 and ZIP
+        run: python STEP01A_D/scripts/finalize_d.py
+      - name: Independent final manifest readback
+        run: node STEP01A_D/tests/d_independent_readback.mjs --verify-final
+      - name: Upload D evidence package
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TQQQ-STEP01A-D-WEBSOCKET-${{ github.run_id }}
+          path: d-artifacts/
+          if-no-files-found: error
+          retention-days: 14
