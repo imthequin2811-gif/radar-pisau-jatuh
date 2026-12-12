@@ -2,6 +2,7 @@
 """Isolated Tab14 provider receipt adapter. Does not alter Radar main or publish signals."""
 from __future__ import annotations
 import datetime as dt
+import csv
 import hashlib
 import json
 import os
@@ -24,10 +25,10 @@ ASSETS = {
     "ZSL": {"candidates": ["ZSL"], "mapping": ["EXACT_EQUITY"]},
     "SCO": {"candidates": ["SCO"], "mapping": ["EXACT_EQUITY"]},
     "SVXY": {"candidates": ["SVXY"], "mapping": ["EXACT_EQUITY"]},
-    "XAUUSD": {"candidates": ["XAUUSD=X", "GC=F"], "mapping": ["EXACT_SPOT_FX", "FUTURES_PROXY"]},
-    "XAGUSD": {"candidates": ["XAGUSD=X", "SI=F"], "mapping": ["EXACT_SPOT_FX", "FUTURES_PROXY"]},
-    "BRENT": {"candidates": ["XBRUSD=X", "BZ=F"], "mapping": ["EXACT_SPOT_FX", "FUTURES_PROXY"]},
-    "WTI": {"candidates": ["XTIUSD=X", "CL=F"], "mapping": ["EXACT_SPOT_FX", "FUTURES_PROXY"]},
+    "XAUUSD": {"candidates": ["XAUUSD=X", "STOOQ:xauusd", "GC=F"], "mapping": ["EXACT_SPOT_FX", "EXACT_SPOT_STOOQ", "FUTURES_PROXY"]},
+    "XAGUSD": {"candidates": ["XAGUSD=X", "STOOQ:xagusd", "SI=F"], "mapping": ["EXACT_SPOT_FX", "EXACT_SPOT_STOOQ", "FUTURES_PROXY"]},
+    "BRENT": {"candidates": ["XBRUSD=X", "STOOQ:brent", "BZ=F"], "mapping": ["EXACT_SPOT_FX", "STOOQ_COMMODITY_REFERENCE", "FUTURES_PROXY"]},
+    "WTI": {"candidates": ["XTIUSD=X", "STOOQ:wti", "CL=F"], "mapping": ["EXACT_SPOT_FX", "STOOQ_COMMODITY_REFERENCE", "FUTURES_PROXY"]},
 }
 
 def sha(b: bytes) -> str:
@@ -120,13 +121,71 @@ def fetch_symbol(symbol: str):
     }
     return closed, receipt, raw
 
+
+def fetch_stooq(symbol: str):
+    d1 = "20261101"
+    d2 = NOW.strftime("%Y%m%d")
+    url = f"https://stooq.com/q/d/l/?s={urllib.parse.quote(symbol, safe='')}&i=d&d1={d1}&d2={d2}"
+    req = urllib.request.Request(
+        url,
+        headers={"User-Agent": "Mozilla/5.0 (compatible; Tab14ProviderReceipt/1.0)", "Accept": "text/csv", "Cache-Control": "no-cache"},
+    )
+    with urllib.request.urlopen(req, timeout=30) as response:
+        raw = response.read()
+        http_status = response.status
+    text = raw.decode("utf-8-sig").strip()
+    if not text or "Date,Open,High,Low,Close" not in text.splitlines()[0]:
+        raise RuntimeError("Stooq returned no recognized OHLC CSV header")
+    parsed = list(csv.DictReader(text.splitlines()))
+    today_utc = dt.datetime.now(UTC).date()
+    closed = []
+    for item in parsed:
+        day = dt.date.fromisoformat(item["Date"])
+        vals = [item.get(k) for k in ("Open", "High", "Low", "Close")]
+        if any(v in (None, "") for v in vals):
+            continue
+        op, hi, lo, cl = map(float, vals)
+        if hi < max(op, cl) or lo > min(op, cl) or hi < lo:
+            raise RuntimeError(f"Stooq OHLC integrity failure on {day.isoformat()}")
+        if day < today_utc:
+            closed.append({
+                "date": day.isoformat(),
+                "provider_bar_timestamp": day.isoformat(),
+                "open": op, "high": hi, "low": lo, "close": cl,
+                "volume": float(item.get("Volume") or 0),
+                "status": "CLOSED",
+            })
+    closed.sort(key=lambda x: x["date"])
+    if not closed:
+        raise RuntimeError("Stooq returned no completed daily bars")
+    received_at = dt.datetime.now(UTC).isoformat(timespec="milliseconds").replace("+00:00", "Z")
+    normalized = json.dumps(closed, sort_keys=True, separators=(",", ":")).encode()
+    receipt = {
+        "provider": "Stooq",
+        "symbol": symbol,
+        "endpoint": url,
+        "http_status": http_status,
+        "received_at": received_at,
+        "provider_asof": closed[-1]["date"],
+        "provider_asof_precision": "DAILY_BAR_DATE",
+        "latest_closed_day": closed[-1]["date"],
+        "exchange_timezone": "UTC",
+        "instrument_type": "SPOT_REFERENCE",
+        "status": "SUCCESS",
+        "raw_provider_payload_sha256": sha(raw),
+        "collector_artifact_sha256": sha(normalized),
+        "latest_closed_bar": closed[-1],
+        "latest_running_preview": None,
+    }
+    return closed, receipt, raw
+
 def main():
     all_bars, receipts, errors = {}, {}, {}
     for asset, cfg in ASSETS.items():
         success = False
         for symbol, mapping in zip(cfg["candidates"], cfg["mapping"]):
             try:
-                bars, receipt, raw = fetch_symbol(symbol)
+                bars, receipt, raw = fetch_stooq(symbol.split(':',1)[1]) if symbol.startswith('STOOQ:') else fetch_symbol(symbol)
                 receipt["asset"] = asset
                 receipt["mapping"] = mapping
                 receipt["research_eligible"] = mapping.startswith("EXACT_")
