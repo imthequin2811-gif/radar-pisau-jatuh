@@ -1,0 +1,68 @@
+name: TQQQ STEP01A C02 Read-only OKX Ticker and Fresh Candles
+on:
+  push:
+    branches:
+      - tqqq-step01a-c02-readonly-20261212
+    paths:
+      - STEP01A_C02/scripts/tqqq_step01a_c02_probe.py
+      - STEP01A_C02/scripts/finalize_c02.py
+      - STEP01A_C02/tests/c02_independent_readback.mjs
+      - .github/workflows/tqqq-step01a-c02-readonly.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tqqq-step01a-c02-readonly
+  cancel-in-progress: false
+
+jobs:
+  c02-readonly-qualification:
+    name: OKX XTQQQ ticker and fresh candle receipts
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout isolated C02 branch only
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: \${{ github.sha }}
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node 22
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+
+      - name: Python allowlist and data-contract self-tests
+        id: py_selftest
+        run: python STEP01A_C02/scripts/tqqq_step01a_c02_probe.py --self-test
+
+      - name: Actual public OKX metadata, ticker, current and history candle GETs
+        if: steps.py_selftest.outcome == 'success'
+        run: python STEP01A_C02/scripts/tqqq_step01a_c02_probe.py --probe
+
+      - name: Independent Node.js raw-byte and schema validation
+        if: always()
+        run: node STEP01A_C02/tests/c02_independent_readback.mjs
+
+      - name: Finalize C02 checkpoint and SHA256 manifest
+        if: always()
+        run: python STEP01A_C02/scripts/finalize_c02.py
+
+      - name: Independent final manifest readback
+        if: always()
+        run: node STEP01A_C02/tests/c02_independent_readback.mjs --verify-final
+
+      - name: Upload complete C02 evidence package
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: TQQQ-STEP01A-C02-OKX-READONLY-\${{ github.run_id }}
+          path: c02-artifacts/
+          if-no-files-found: error
+          retention-days: 14
