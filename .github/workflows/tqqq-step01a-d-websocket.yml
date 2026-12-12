@@ -31,19 +31,19 @@ jobs:
         with:
           node-version: "22"
       - name: Node RFC6455 and frame self-tests
-        run: node STEP01A_D/scripts/tqqq_step01a_d_websocket_probe.mjs --self-test
+        run: node STEP01A_D/scripts/tqqq_step01a_d_websocket_probe.cjs --self-test
       - name: Python independent frame parser self-test
         run: python STEP01A_D/scripts/validate_d.py --self-test
       - name: Actual public WSS handshake, subscription and ticker frame
-        run: node STEP01A_D/scripts/tqqq_step01a_d_websocket_probe.mjs --probe
+        run: node STEP01A_D/scripts/tqqq_step01a_d_websocket_probe.cjs --probe
       - name: Independent Python raw-byte and schema validation
         run: python STEP01A_D/scripts/validate_d.py --validate
       - name: Independent Node.js validation
-        run: node STEP01A_D/tests/d_independent_readback.mjs
+        run: node STEP01A_D/tests/d_independent_readback.cjs
       - name: Finalize D checkpoint, SHA256 and ZIP
         run: python STEP01A_D/scripts/finalize_d.py
       - name: Independent final manifest readback
-        run: node STEP01A_D/tests/d_independent_readback.mjs --verify-final
+        run: node STEP01A_D/tests/d_independent_readback.cjs --verify-final
       - name: Upload D evidence package
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
