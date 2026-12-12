@@ -45,6 +45,7 @@ jobs:
       - name: Independent final manifest readback
         run: node STEP01A_D/tests/d_independent_readback.cjs --verify-final
       - name: Upload D evidence package
+        if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: TQQQ-STEP01A-D-WEBSOCKET-${{ github.run_id }}
