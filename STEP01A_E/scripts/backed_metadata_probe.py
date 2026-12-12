@@ -39,7 +39,9 @@ def find_path(spec,suffix):
  return None,None
 def build_base(spec):
  servers=spec.get("servers") or []
- if servers and servers[0].get("url"):return servers[0]["url"].rstrip("/")
+ if servers and servers[0].get("url"):
+  u=servers[0]["url"].rstrip("/")
+  return ("https://api.backed.fi"+u) if u.startswith("/") else u
  return "https://api.backed.fi/api/v2"
 def build_url(base,path,params=None):
  p=path
