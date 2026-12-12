@@ -1,0 +1,1 @@
+Read-only G_REPAIR01 workflow trigger after registration on the repository default branch. This marker changes no runtime logic.
