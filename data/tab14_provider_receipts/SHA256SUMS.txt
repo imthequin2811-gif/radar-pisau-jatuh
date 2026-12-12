@@ -1,0 +1,2 @@
+35ec328740df939171451e5ea101c6d9d4bf35ad62c8e9addde2598ddd2b9815  provider_receipts.json
+3698b9bd272416e03f1dbc599c9c6cec9ce0929d7405a8c1659b0181a8b62820  ohlcv_closed.json
