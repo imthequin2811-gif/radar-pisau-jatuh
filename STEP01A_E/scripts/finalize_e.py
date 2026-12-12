@@ -32,11 +32,20 @@ for net in nets:
  if h is not None:
   histories[net]=h
   history_receipt_ids[net]=len(h.get("nodes",[])) if isinstance(h,dict) else None
-def history_signature(obj):
- return tuple((str(x.get("reason")),str(x.get("previousMultiplier")),str(x.get("multiplier")),str(x.get("activationDateTime"))) for x in (obj or {}).get("nodes",[]))
+TOL=Decimal("1e-14")
+def histories_equal(a,b):
+ an=(a or {}).get("nodes",[]);bn=(b or {}).get("nodes",[])
+ if len(an)!=len(bn):return False
+ for x,y in zip(an,bn):
+  if x.get("reason")!=y.get("reason") or x.get("activationDateTime")!=y.get("activationDateTime"):return False
+  for k in ("previousMultiplier","multiplier"):
+   dx=dec(x.get(k));dy=dec(y.get(k))
+   if dx is None or dy is None or abs(dx-dy)>TOL:return False
+ return True
 current_values=sorted(set(str(x.get("currentMultiplier")) for x in currents.values()))
-history_signatures={history_signature(x) for x in histories.values()}
 history_count_values=sorted(set(len((x or {}).get("nodes",[])) for x in histories.values()))
+canonical_history=next(iter(histories.values()),None)
+
 ca_hist=load_parsed("BACKED_CORPORATE_ACTIONS_HISTORY") or {}
 ca_up=load_parsed("BACKED_CORPORATE_ACTIONS_UPCOMING") or {}
 hist_nodes=[x for x in ca_hist.get("nodes",[]) if x.get("xstockSymbol")=="TQQQx"]
@@ -53,7 +62,7 @@ for x in canonical_nodes:
   missing_ca.append({"effectiveTimeUtc":ts,"reason":x.get("reason"),"previousMultiplier":x.get("previousMultiplier"),"multiplier":x.get("multiplier")})
  else:
   old=dec(ca.get("multiplierOld"));new=dec(ca.get("multiplierNew"))
-  if old!=dec(x.get("previousMultiplier")) or new!=dec(x.get("multiplier")):
+  if old is None or new is None or dec(x.get("previousMultiplier")) is None or dec(x.get("multiplier")) is None or abs(old-dec(x.get("previousMultiplier")))>TOL or abs(new-dec(x.get("multiplier")))>TOL:
    mismatched_ca.append({"effectiveTimeUtc":ts,"multiplier_history":{"old":x.get("previousMultiplier"),"new":x.get("multiplier")},"corporate_actions":{"old":ca.get("multiplierOld"),"new":ca.get("multiplierNew")}})
 now_utc=now_dt()
 stale_upcoming=[]
@@ -66,7 +75,7 @@ for x in up_nodes:
  if x.get("eventId") in history_ids:
   duplicate_upcoming.append({"eventId":x.get("eventId"),"effectiveTimeUtc":x.get("effectiveTimeUtc"),"status":x.get("status")})
 all_networks_same_multiplier=bool(nets) and len(currents)==len(nets) and len(current_values)==1
-all_network_histories_same=bool(nets) and len(histories)==len(nets) and len(history_signatures)==1
+all_network_histories_same=bool(nets) and len(histories)==len(nets) and all(histories_equal(canonical_history,x) for x in histories.values())
 history_ca_complete=not missing_ca and not mismatched_ca
 upcoming_is_future_only=not stale_upcoming and not duplicate_upcoming
 ca_quality="PASS" if history_ca_complete and upcoming_is_future_only else "PARTIAL"
@@ -77,7 +86,7 @@ data_audit={
  "asset_identity":{"symbol":asset.get("symbol"),"name":asset.get("name"),"isin":asset.get("isin"),"underlyingSymbol":asset.get("underlyingSymbol"),"underlyingIsin":asset.get("underlyingIsin")},
  "network_count":len(nets),"current_multiplier_receipts":len(currents),"historical_multiplier_receipts":len(histories),
  "current_multiplier_values":current_values,"all_networks_same_current_multiplier":all_networks_same_multiplier,
- "history_counts_by_network":history_receipt_ids,"history_count_values":history_count_values,"all_network_histories_same_normalized_sequence":all_network_histories_same,
+ "history_counts_by_network":history_receipt_ids,"history_count_values":history_count_values,"all_network_histories_same_normalized_sequence":all_network_histories_same,"history_numeric_tolerance_absolute":str(TOL),
  "corporate_action_history_records":len(hist_nodes),"multiplier_history_records_on_canonical_network":len(canonical_nodes),
  "missing_corporate_action_history_events":missing_ca,"mismatched_corporate_action_history_events":mismatched_ca,
  "upcoming_endpoint_records":len(up_nodes),"upcoming_events_with_effective_time_in_past":stale_upcoming,"upcoming_events_duplicated_in_history":duplicate_upcoming,
