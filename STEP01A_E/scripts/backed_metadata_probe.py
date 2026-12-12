@@ -41,8 +41,9 @@ def build_base(spec):
  servers=spec.get("servers") or []
  if servers and servers[0].get("url"):
   u=servers[0]["url"].rstrip("/")
-  return ("https://api.backed.fi"+u) if u.startswith("/") else u
- return "https://api.backed.fi/api/v2"
+  if u.startswith("https://") or u.startswith("http://"):return u
+  if u.startswith("/"):return "https://api.xstocks.fi"+u
+ return "https://api.xstocks.fi/api/v2"
 def build_url(base,path,params=None):
  p=path
  if "/api/v2" not in base and not p.lstrip("/").startswith("api/v2/"):p="/api/v2/"+p.lstrip("/")
@@ -158,7 +159,9 @@ def main():
   request_key(key,q,label)
  call_actions("corporate_actions_history","BACKED_CORPORATE_ACTIONS_HISTORY")
  call_actions("corporate_actions_upcoming","BACKED_CORPORATE_ACTIONS_UPCOMING")
- all_endpoints={k:any(x.get("id","").startswith(prefix) and x.get("http_status")==200 for x in ledger) for k,prefix in [("asset","BACKED_ASSET_TQQQX"),("multiplier","BACKED_MULTIPLIER_TQQQX"),("multiplier_history","BACKED_MULTIPLIER_HISTORY_TQQQX"),("corporate_actions_history","BACKED_CORPORATE_ACTIONS_HISTORY"),("corporate_actions_upcoming","BACKED_CORPORATE_ACTIONS_UPCOMING")]}
+ def all_network_receipts(prefix):
+  return bool(networks) and all(any(x.get("id")==prefix+"_"+urllib.parse.quote(net,safe="").replace("%","_") and x.get("http_status")==200 for x in ledger) for net in networks)
+ all_endpoints={"asset":any(x.get("id")=="BACKED_ASSET_TQQQX" and x.get("http_status")==200 for x in ledger),"multiplier":all_network_receipts("BACKED_MULTIPLIER_TQQQX"),"multiplier_history":all_network_receipts("BACKED_MULTIPLIER_HISTORY_TQQQX"),"corporate_actions_history":any(x.get("id")=="BACKED_CORPORATE_ACTIONS_HISTORY" and x.get("http_status")==200 for x in ledger),"corporate_actions_upcoming":any(x.get("id")=="BACKED_CORPORATE_ACTIONS_UPCOMING" and x.get("http_status")==200 for x in ledger)}
  ok=sum(1 for x in ledger if x.get("http_status")==200 and x.get("raw_sha256"))
  report={"id":"TQQQ_STEP01A_E_METADATA_TRANSPORT_REPORT","created_at_utc":utc(),"status":"PASS_METADATA_RECEIPTS" if all(all_endpoints.values()) else "PARTIAL_METADATA_RECEIPTS","provider":"Backed xStocks","api_version":schema.get("api_version"),"api_base_url":base,"symbol":"TQQQx","endpoints":all_endpoints,"networks_reported_by_asset_metadata":networks,"docs":schema,"schema_discovery":{"init_url":init_url,"embedded_spec_sha256":sha(json.dumps(ds,separators=(",",":"),ensure_ascii=False).encode())},"successful_http_200_receipts":ok,"receipt_count":len(ledger),"receipts":ledger,"parent_D_checkpoint_sha256":PARENT_D_SHA,"parent_D_package_sha256":PARENT_D_PACKAGE_SHA,"no_api_key":True,"no_price_data_endpoint_called":True,"no_trading_or_order_endpoint_called":True,"freshness_D26":"UNKNOWN_NO_PROVIDER_SPECIFIC_PRODUCTION_SLA","production_eligibility":"BLOCKED"}
  put("RECEIPT_LEDGER.json",{"id":"TQQQ_STEP01A_E_RECEIPT_LEDGER","created_at_utc":utc(),"entries":ledger});put("E_METADATA_TRANSPORT_REPORT.json",report)

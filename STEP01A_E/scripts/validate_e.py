@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 import hashlib,json,pathlib,sys,datetime
 R=pathlib.Path("e-artifacts")
-ALLOWED_HOST="api.backed.fi"
+DOCS_HOST="api.backed.fi"
+API_HOST="api.xstocks.fi"
 ALLOWED_PATH_MARKERS=("api-docs/v2/","/api/v2/public/assets/","/api/v2/public/corporate-actions/")
 FORBIDDEN=("/price-data","/trades","/issuance","/redemption","/orders","/order")
 PARENT="bfc95df42ced1b0b034ca99576acef4bd02b984b5450132c00e20785375c0e16"
@@ -23,7 +24,7 @@ def validate():
  add("no_price_or_trade_endpoints","PASS" if r.get("no_price_data_endpoint_called") is True and r.get("no_trading_or_order_endpoint_called") is True else "FAIL")
  for x in ledger:
   url=x.get("request_url","");from urllib.parse import urlparse
-  u=urlparse(url);safe=u.scheme=="https" and u.hostname==ALLOWED_HOST and any(m in u.path for m in ALLOWED_PATH_MARKERS) and not any(z in u.path for z in FORBIDDEN)
+  u=urlparse(url);docs_call=u.path.startswith("/api-docs/v2/") and u.hostname==DOCS_HOST;api_call=u.path.startswith("/api/v2/public/") and u.hostname==API_HOST;safe=u.scheme=="https" and (docs_call or api_call) and any(m in u.path for m in ALLOWED_PATH_MARKERS) and not any(z in u.path for z in FORBIDDEN)
   add("endpoint_allowlist_"+str(x.get("id")),"PASS" if safe else "FAIL",url)
   if x.get("raw_file"):
    p=raw_path(x["raw_file"])
