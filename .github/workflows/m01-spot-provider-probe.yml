@@ -1,28 +1,27 @@
-name: M01 BTC Spot Provider Probe (Read Only)
+name: M01 OKX Spot History Extension (Read Only)
 
 on:
   push:
     branches:
-      - m01-spot-network-probe-20261211
+      - m01-okx-history-extension-20261213
     paths:
-      - scripts/m01_spot_provider_probe.py
+      - scripts/m01_okx_history_extension.py
       - .github/workflows/m01-spot-provider-probe.yml
-  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: m01-spot-network-probe
+  group: m01-okx-history-extension
   cancel-in-progress: false
 
 jobs:
-  probe:
-    name: Probe public OKX and Bybit Spot endpoints
+  history:
+    name: Paginate OKX Spot BTC-USDT 1Dutc and 3Dutc history
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - name: Checkout isolated probe branch
+      - name: Checkout isolated research branch
         uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
@@ -32,17 +31,14 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Install WebSocket test dependency
-        run: python -m pip install --disable-pip-version-check websocket-client
+      - name: Fetch read-only OKX history and audit calendar
+        run: python scripts/m01_okx_history_extension.py
 
-      - name: Run read-only DNS, REST, OHLCV and WebSocket probe
-        run: python scripts/m01_spot_provider_probe.py
-
-      - name: Upload raw receipts and diagnostic evidence
+      - name: Upload raw pages, hashes and derived CLOSED bars
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: M01-SPOT-PROVIDER-PROBE-${{ github.run_id }}
-          path: probe-artifacts/
+          name: M01-OKX-HISTORY-EXT-${{ github.run_id }}
+          path: probe-artifacts-history/
           if-no-files-found: error
           retention-days: 14
