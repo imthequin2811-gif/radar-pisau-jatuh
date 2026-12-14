@@ -1,0 +1,35 @@
+{
+  "policy_id": "MI_CMC_GITHUB_REJECTION_R01",
+  "effective_date": "2026-12-14",
+  "authority": "OWNER_DECISION",
+  "scope": "GLOBAL",
+  "source": "CMC_GITHUB",
+  "status": "REJECTED",
+  "authorized": false,
+  "active": false,
+  "fallback": false,
+  "auto_recovery": "FORBIDDEN",
+  "disposition": "REMOVE_AND_DELETE",
+  "preserve": [
+    "BINANCE_GITHUB",
+    "INDEPENDENT_AUTHORIZED_CMC_NATIVE",
+    "HISTORICAL_PROVENANCE_ONLY"
+  ],
+  "notify": [
+    "MASTER_INTELLIGENCE",
+    "MASTER_CONNECTION",
+    "MASTER_DATABASE",
+    "MASTER_CANDLE",
+    "MASTER_GRAPH",
+    "MASTER_PYTHON_ENGINE",
+    "MI",
+    "LAB23",
+    "ASTRA_CLONE",
+    "RADAR",
+    "GLOBAL_INTEGRATION",
+    "SHARED_ENGINES",
+    "GLOBAL_KNOWLEDGE"
+  ],
+  "supersedes": "Prior CMC GitHub permissions only",
+  "note": "This record declares owner policy; downstream deployment and readback are separate acceptance requirements."
+}
