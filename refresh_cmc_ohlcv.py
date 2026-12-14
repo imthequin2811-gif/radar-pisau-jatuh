@@ -154,7 +154,7 @@ def request_quotes(asset, api_key, history, now):
         "interval": "24h",
         "time_start": f"{start_day.isoformat()}T{CLOSE_ANCHOR}",
         "count": str(count),
-        "convert_id": str(USD_TETHER_ID),
+        "convert": "USDT",
         "skip_invalid": "false",
     }
     request = Request(
@@ -199,9 +199,13 @@ def request_quotes(asset, api_key, history, now):
         close_stamp = close_time_for(day)
 
         quote_map = raw.get("quote")
-        if not isinstance(quote_map, dict) or "USDT" not in quote_map:
-            raise ValueError(f"{asset['symbol']}: CMC USDT conversion is missing")
-        quote = quote_map["USDT"]
+        if not isinstance(quote_map, dict):
+            raise ValueError(f"{asset['symbol']}: CMC quote payload is not a currency map")
+        print(f"{asset['symbol']}: CMC returned quote currencies {list(quote_map.keys())}", flush=True)
+        currency_key = next((key for key in quote_map if str(key).upper() == "USDT"), None)
+        if currency_key is None:
+            raise ValueError(f"{asset['symbol']}: CMC USDT conversion is missing; returned currencies={list(quote_map.keys())}")
+        quote = quote_map[currency_key]
         quote_stamp_value = quote.get("timestamp") or quote.get("last_updated") or raw["timestamp"]
         quote_stamp = parse_utc(quote_stamp_value)
         if quote_stamp.date() != day or quote_stamp > close_stamp:
