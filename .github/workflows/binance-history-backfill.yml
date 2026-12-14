@@ -1,0 +1,76 @@
+name: Binance Spot Daily Full-History Backfill
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "backfill_binance_history.py"
+      - "test_backfill_binance_history.py"
+      - ".github/workflows/binance-history-backfill.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: binance-spot-history-backfill
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate backfill pagination
+        run: |
+          python -m py_compile backfill_binance_history.py refresh_binance_spot.py
+          python -m unittest test_backfill_binance_history.py
+      - name: Fetch full Binance Spot Daily CLOSED history
+        run: python backfill_binance_history.py
+      - name: Verify extended CLOSED source archives
+        shell: python
+        run: |
+          import csv
+          from decimal import Decimal
+          from pathlib import Path
+
+          for symbol in ("BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"):
+              path = Path("data/binance") / f"{symbol}_1D_source.csv"
+              with path.open(newline="", encoding="utf-8-sig") as handle:
+                  rows = list(csv.DictReader(handle))
+              assert len(rows) > 600, f"{symbol}: insufficient CLOSED history"
+              assert rows[0]["open_time_utc"] < "2024-03-04T00:00:00Z", f"{symbol}: no earlier history"
+              dates = [row["open_time_utc"] for row in rows]
+              assert dates == sorted(dates), f"{symbol}: unordered history"
+              assert len(dates) == len(set(dates)), f"{symbol}: duplicate daily candle"
+              for row in rows:
+                  assert row["status"] == "CLOSED", f"{symbol}: non-CLOSED row"
+                  o, h, l, c, v = (Decimal(row[k]) for k in ("open", "high", "low", "close", "volume"))
+                  assert all(x.is_finite() for x in (o, h, l, c, v)), f"{symbol}: non-finite OHLCV"
+                  assert Decimal(0) < l <= min(o, c) <= max(o, c) <= h, f"{symbol}: invalid OHLC"
+                  assert v >= 0, f"{symbol}: negative volume"
+              print(f"{symbol}: PASS — {len(rows)} CLOSED rows; {dates[0]} to {dates[-1]}")
+
+      - name: Commit only Binance source archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/binance/
+          if git diff --cached --quiet; then
+            echo "No changes"
+            exit 0
+          fi
+          git commit -m "Backfill full Binance Spot Daily CLOSED history"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep "$((attempt * 5))"
+          done
+          exit 1
