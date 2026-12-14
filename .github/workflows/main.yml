@@ -2,6 +2,13 @@ name: Binance Spot Auto Update
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "refresh_binance_spot.py"
+      - "build_radar.py"
+      - ".github/workflows/main.yml"
   schedule:
     # Two daily runs: 07:05 WIB and 19:05 WIB.
     - cron: '5 0 * * *'
@@ -33,6 +40,28 @@ jobs:
 
       - name: Download Binance Daily CLOSED OHLCV
         run: python refresh_binance_spot.py
+
+      - name: Validate CLOSED source cache
+        shell: python
+        run: |
+          import csv
+          from decimal import Decimal
+          from pathlib import Path
+
+          for symbol in ("BTCUSDT", "ETHUSDT", "SOLUSDT", "BNBUSDT"):
+              path = Path("data/binance") / f"{symbol}_1D_source.csv"
+              with path.open(newline="", encoding="utf-8-sig") as handle:
+                  rows = list(csv.DictReader(handle))
+              assert len(rows) >= 600, f"{symbol}: fewer than 600 CLOSED rows"
+              dates = [row["open_time_utc"] for row in rows]
+              assert len(dates) == len(set(dates)), f"{symbol}: duplicate daily candle"
+              for row in rows:
+                  assert row["status"] == "CLOSED", f"{symbol}: non-CLOSED row"
+                  o, h, l, c, v = (Decimal(row[k]) for k in ("open", "high", "low", "close", "volume"))
+                  assert all(x.is_finite() for x in (o, h, l, c, v)), f"{symbol}: non-finite OHLCV"
+                  assert Decimal(0) < l <= min(o, c) <= max(o, c) <= h, f"{symbol}: invalid OHLC"
+                  assert v >= 0, f"{symbol}: negative volume"
+              print(f"{symbol}: PASS — {len(rows)} CLOSED daily candles; latest {dates[-1]}")
 
       - name: Build CCI WMA radar from CLOSED data
         run: python build_radar.py
