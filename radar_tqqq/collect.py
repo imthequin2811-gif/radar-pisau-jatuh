@@ -38,9 +38,14 @@ def download(url):
             time.sleep(attempt + 1)
     raise RuntimeError(str(error))
 
-def yahoo(symbol, interval, range_):
+def yahoo(symbol, interval, range_=None, period1=None, period2=None):
     url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + urllib.parse.quote(symbol, safe='')
-    url += '?' + urllib.parse.urlencode({'range': range_, 'interval': interval, 'events': 'splits'})
+    params = {'interval': interval, 'events': 'splits'}
+    if period1 is not None:
+        params.update(period1=int(period1), period2=int(period2))
+    else:
+        params['range'] = range_
+    url += '?' + urllib.parse.urlencode(params)
     result = json.loads(download(url))['chart']['result']
     if not result:
         raise ValueError('Yahoo response has no result')
@@ -92,7 +97,7 @@ def daily_yahoo(j, now, min_date=dt.date(2020, 1, 1)):
         row = {'date': day.isoformat(), **{k: round(v, 6) for k, v in values.items()}}
         rows.append(validate_row(row))
     if len(rows) < 300:
-        raise ValueError('Unexpectedly short Yahoo history; previous history retained')
+        raise ValueError(f'Unexpectedly short Yahoo history ({len(rows)} rows); previous history retained')
     return sorted({r['date']: r for r in rows}.values(), key=lambda r: r['date'])
 
 def quote_yahoo(j, now):
@@ -145,9 +150,14 @@ def fetch_history(symbol, now):
     if symbol == 'VIX':
         return parse_vix(download(VIX_URL), now)
     if symbol == 'TQQQ':
-        rows = daily_yahoo(yahoo(SYMBOLS[symbol], '1d', 'max'), now, min_date=dt.date(2010, 1, 1))
+        first_epoch = int(dt.datetime(2010, 2, 11, tzinfo=UTC).timestamp())
+        end_epoch = int(now.timestamp()) + 86400
+        rows = daily_yahoo(
+            yahoo(SYMBOLS[symbol], '1d', period1=first_epoch, period2=end_epoch),
+            now, min_date=dt.date(2010, 1, 1),
+        )
         if rows[0]['date'] > '2010-03-01':
-            raise ValueError('Yahoo max history did not reach the TQQQ inception window')
+            raise ValueError('Yahoo TQQQ history did not reach the 2010 inception window')
         return rows
     return daily_yahoo(yahoo(SYMBOLS[symbol], '1d', '10y'), now)
 
