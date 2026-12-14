@@ -516,7 +516,7 @@ def merge_ohlcv_history(history, fetched):
 def write_ohlcv_history(path, rows):
     temporary = path.with_suffix(".csv.tmp")
     with temporary.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=OHLCV_COLUMNS, lineterminator="\\n")
+        writer = csv.DictWriter(handle, fieldnames=OHLCV_COLUMNS, lineterminator="\n")
         writer.writeheader()
         for day in sorted(rows):
             writer.writerow(rows[day])
@@ -606,7 +606,7 @@ def main():
         path = OUTPUT_DIR / asset["file"]
         temporary = path.with_suffix(".csv.tmp")
         with temporary.open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=COLUMNS, lineterminator="\\n")
+            writer = csv.DictWriter(handle, fieldnames=COLUMNS, lineterminator="\n")
             writer.writeheader()
             for day in sorted(reference_snapshots[asset["symbol"]]):
                 writer.writerow(output_row(asset, reference_snapshots[asset["symbol"]][day], fetched_at))
