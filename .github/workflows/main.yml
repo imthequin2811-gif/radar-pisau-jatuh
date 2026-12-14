@@ -1,12 +1,11 @@
-
 name: Binance Spot Auto Update
 
 on:
   workflow_dispatch:
   schedule:
-    # Prioritize the daily UTC close (07:00 WIB), retaining 24 scheduled runs/day.
+    # Two daily runs: 07:05 WIB and 19:05 WIB.
     - cron: '5 0 * * *'
-    - cron: '17 1-23 * * *'
+    - cron: '5 12 * * *'
 
 permissions:
   contents: write
@@ -17,8 +16,8 @@ concurrency:
 
 jobs:
   update:
-    if: ${{ false }} # Disabled: Binance Spot is permanently blacklisted by MASTER INTELLIGENCE V2.0.
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository
@@ -29,10 +28,13 @@ jobs:
         with:
           python-version: '3.12'
 
-      - name: Download Binance OHLCV
+      - name: Validate Python syntax
+        run: python -m py_compile refresh_binance_spot.py build_radar.py
+
+      - name: Download Binance Daily CLOSED OHLCV
         run: python refresh_binance_spot.py
 
-      - name: Build CCI WMA radar
+      - name: Build CCI WMA radar from CLOSED data
         run: python build_radar.py
 
       - name: Commit updated CSV
@@ -42,7 +44,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/binance/ data/radar/
           if ! git diff --cached --quiet; then
-            git commit -m "Auto update Binance Spot OHLCV"
+            git commit -m "Auto update Binance Spot Daily CLOSED OHLCV"
             git push
           else
             echo "No changes"
