@@ -143,7 +143,7 @@
       "binance_spot_workflow": "ACTIVE"
     },
     "archive_policy": "Retain OKX scripts, historical candles, raw receipts, hashes and prior workflow runs as provenance only; do not execute or refresh them.",
-    "remaining_gate": "Protected Windows runtime and Master Connection provider binding plus actual consumer readback remain unverified; ASTRA native Master System daily/graph execution remains NOT_RUN.",
+    "remaining_gate": "ASTRA dependency pin/import graph and protected Windows runtime remain read-only/unverified; Master Connection provider binding plus actual consumer readback and Master System daily/graph execution remain NOT_RUN.",
     "research_branch_readback": {
       "disabled_workflow_copies": 9,
       "source_archives_preserved": true,
@@ -158,6 +158,25 @@
         "m01-spot-network-probe-20261211",
         "tqqq-step06-okx-market-feed-20261211"
       ]
+    },
+    "branch_inventory_audit": {
+      "checked_at": "2026-12-15",
+      "branches_reviewed": 21,
+      "okx_workflow_copies_removed": 9,
+      "remaining_non_archive_okx_workflow_paths": 0,
+      "other_12_branches_okx_named_paths": 0,
+      "archived_research_scripts_retained": true,
+      "scope": "ALL_BRANCH_TREES_DISCOVERED_IN_REPOSITORY; PATH AUDIT ONLY"
+    },
+    "astara_dependency_pin_residual": {
+      "status": "HOLD_READ_ONLY",
+      "references": [
+        "okx-websocket.mjs",
+        "okx_daily.zip",
+        "historical OKX receipts"
+      ],
+      "interpretation": "Pinned historical source references remain in ASTRA dependency inventory; active import/callsite status has not been established.",
+      "action": "Do not delete or rewrite content-addressed pins until ASTRA REAL writable runtime and exact import graph are available."
     }
   },
   "binance_pipeline_validation": {
