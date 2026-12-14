@@ -1,44 +1,45 @@
+import io
 import unittest
+import zipfile
+from datetime import datetime, timezone
 
-from backfill_binance_history import paginate_candles
+from backfill_binance_history import month_sequence, normalize_timestamp, parse_archive_zip
 from refresh_binance_spot import DAY_MS
 
 
-class BinanceHistoryBackfillTests(unittest.TestCase):
-    def candle(self, start):
-        return [start, "1", "2", "0.5", "1.5", "10", start + DAY_MS - 1]
+class BinanceVisionArchiveTests(unittest.TestCase):
+    def test_month_sequence_is_inclusive(self):
+        self.assertEqual(
+            month_sequence((2017, 11), (2018, 2)),
+            [(2017, 11), (2017, 12), (2018, 1), (2018, 2)],
+        )
 
-    def test_paginates_oldest_first_without_overlap(self):
-        start = (1_500_000_000_000 // DAY_MS) * DAY_MS
-        candles = [self.candle(start + i * DAY_MS) for i in range(1001)]
-        calls = []
+    def test_normalizes_milliseconds_and_microseconds(self):
+        self.assertEqual(normalize_timestamp("1499040000000"), 1499040000000)
+        self.assertEqual(normalize_timestamp("1735689600000000"), 1735689600000)
 
-        def page(cursor):
-            calls.append(cursor)
-            if cursor == 0:
-                return candles[:1000]
-            return candles[1000:]
+    def test_parses_verified_month_csv_shape(self):
+        start = int(datetime(2024, 3, 1, tzinfo=timezone.utc).timestamp() * 1000)
+        end = start + DAY_MS - 1
+        row = f"{start},100,110,90,105,123.4,{end},999,10,60,500,0\n"
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("BTCUSDT-1d-2024-03.csv", row)
+        parsed = parse_archive_zip(buffer.getvalue(), "BTCUSDT", 2024, 3)
+        self.assertEqual(len(parsed), 1)
+        self.assertEqual(parsed[0][0], start)
+        self.assertEqual(parsed[0][6], end)
+        self.assertEqual(parsed[0][1:6], ["100", "110", "90", "105", "123.4"])
 
-        now_ms = candles[-1][6] + 1
-        result = paginate_candles("BTCUSDT", now_ms, page)
-        self.assertEqual(len(result), 1001)
-        self.assertEqual(result[0][0], candles[0][0])
-        self.assertEqual(result[-1][0], candles[-1][0])
-        self.assertEqual(len(calls), 2)
-
-    def test_running_last_candle_is_not_promoted(self):
-        start = (1_700_000_000_000 // DAY_MS) * DAY_MS
-        candles = [self.candle(start + i * DAY_MS) for i in range(3)]
-        now_ms = candles[2][0] + 1000
-        result = paginate_candles("ETHUSDT", now_ms, lambda _cursor: candles)
-        self.assertEqual(len(result), 2)
-        self.assertEqual(result[-1][0], candles[1][0])
-
-    def test_repeated_page_is_rejected(self):
-        start = (1_600_000_000_000 // DAY_MS) * DAY_MS
-        candles = [self.candle(start + i * DAY_MS) for i in range(1000)]
+    def test_rejects_wrong_month_content(self):
+        start = int(datetime(2024, 2, 29, tzinfo=timezone.utc).timestamp() * 1000)
+        end = start + DAY_MS - 1
+        row = f"{start},100,110,90,105,123.4,{end},999,10,60,500,0\n"
+        buffer = io.BytesIO()
+        with zipfile.ZipFile(buffer, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("BTCUSDT-1d-2024-03.csv", row)
         with self.assertRaises(ValueError):
-            paginate_candles("BTCUSDT", candles[-1][6] + 1, lambda _cursor: candles)
+            parse_archive_zip(buffer.getvalue(), "BTCUSDT", 2024, 3)
 
 
 if __name__ == "__main__":
