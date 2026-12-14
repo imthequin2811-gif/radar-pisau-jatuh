@@ -19,6 +19,7 @@ concurrency:
 
 jobs:
   capture:
+    if: ${{ false }} # Temporary safety lock while removing the blacklisted Binance 1H branch.
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
