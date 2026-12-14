@@ -70,7 +70,7 @@ def validate_row(r, breadth=False):
         raise ValueError('Breadth outside 0..100')
     return r
 
-def daily_yahoo(j, now):
+def daily_yahoo(j, now, min_date=dt.date(2020, 1, 1)):
     meta = j['meta']
     tz = ZoneInfo(meta['exchangeTimezoneName'])
     local_today = now.astimezone(tz).date()
@@ -81,7 +81,7 @@ def daily_yahoo(j, now):
     rows = []
     for i, stamp in enumerate(j.get('timestamp', [])):
         day = dt.datetime.fromtimestamp(stamp, tz).date()
-        if day < dt.date(2020, 1, 1) or day > local_today:
+        if day < min_date or day > local_today:
             continue
         # A current-session daily bar is provisional until the provider's session end.
         if day == local_today and not (day == session_start and now.timestamp() >= session_end + 300):
@@ -144,6 +144,11 @@ def fetch_history(symbol, now):
         return parse_ndth(download(NDTH_URL), now)
     if symbol == 'VIX':
         return parse_vix(download(VIX_URL), now)
+    if symbol == 'TQQQ':
+        rows = daily_yahoo(yahoo(SYMBOLS[symbol], '1d', 'max'), now, min_date=dt.date(2010, 1, 1))
+        if rows[0]['date'] > '2010-03-01':
+            raise ValueError('Yahoo max history did not reach the TQQQ inception window')
+        return rows
     return daily_yahoo(yahoo(SYMBOLS[symbol], '1d', '10y'), now)
 
 def collect(path=DEST, force=False):
@@ -187,6 +192,10 @@ def collect(path=DEST, force=False):
                 asset[kind + 'FetchStatus'] = 'ERROR'; asset[kind + 'Error'] = str(exc)[:300]
                 errors.append(symbol + '/' + kind + ': ' + str(exc))
                 # Preserve timestamps and data on error; never make old data look freshly observed.
+    if assets.get('TQQQ', {}).get('firstDate'):
+        first_tqqq = assets['TQQQ']['firstDate']
+        if not data.get('displayFrom') or first_tqqq < data['displayFrom']:
+            data['displayFrom'] = first_tqqq
     data.update(schemaVersion=2, generatedAt=iso(now), asOf=iso(now), updateMode='github-polling',
                 pollMinutes=5, health='degraded' if errors else 'ok', errors=errors,
                 eodCutoff=max(a.get('lastDate', '') for a in assets.values()),
