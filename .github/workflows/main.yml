@@ -132,7 +132,7 @@ jobs:
                   assert period_ts.date().isoformat() == r["quote_date_utc"], f"{symbol}: period/date mismatch"
                   assert quote_ts.date() == period_ts.date(), f"{symbol}: quote timestamp crossed UTC day"
                   assert quote_ts <= close_ts <= now, f"{symbol}: quote is not a completed UTC-day reference"
-                  assert Decimal(0) <= lag <= Decimal(86400), f"{symbol}: invalid close lag"
+                  assert Decimal(0) <= lag <= Decimal(900), f"{symbol}: close reference is delayed beyond 15 minutes"
                   if r["volume_24h"]:
                       volume_24h = Decimal(r["volume_24h"])
                       assert volume_24h.is_finite() and volume_24h >= 0, f"{symbol}: invalid rolling 24h volume"
