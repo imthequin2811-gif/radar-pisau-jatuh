@@ -51,7 +51,7 @@
     "automated_trading": "NOT_INCLUDED"
   },
   "policy": "Read-only market data. No trading or account endpoints. Preserve existing source archives and strategy benchmarks.",
-  "checked_at": "2026-12-02",
+  "checked_at": "2026-12-15",
   "custom_native_intervals_not_native": [
     "4D",
     "6D",
@@ -74,6 +74,39 @@
     "coinalyze": "EXCLUDED",
     "historical_rejected_provider_data": "PROVENANCE_ONLY_NOT_ACTIVE",
     "canonical_policy": "https://docs.google.com/document/d/17eeC9RZ5axHf9mUKJVQ1_F0QpTvotZ1nFTVgCkMcTNY/edit",
-    "runtime_migration": "PENDING"
+    "runtime_migration": "PENDING_PROTECTED_WINDOWS_RUNTIME_BINDING_AND_CONSUMER_READBACK"
+  },
+  "execution_cleanup": {
+    "effective_date": "2026-12-15",
+    "authority": "OWNER_DECISION_2026-12-14",
+    "status": "PASS_GITHUB_OKX_WORKFLOW_DISABLEMENT",
+    "disabled_workflows": [
+      {
+        "branch": "m01-okx-history-extension-20261213",
+        "path": ".github/workflows/m01-spot-provider-probe.yml",
+        "commit": "b486d8bafa8c1e7f1606fe3fbe2f3e5fe1f8e680",
+        "archive_source_preserved": "scripts/m01_okx_history_extension.py"
+      },
+      {
+        "branch": "m01-spot-network-probe-20261211",
+        "path": ".github/workflows/m01-spot-provider-probe.yml",
+        "commit": "415902131167c2e8b131514989a0a58da83db016",
+        "archive_source_preserved": "scripts/m01_spot_provider_probe.py"
+      },
+      {
+        "branch": "tqqq-step06-okx-market-feed-20261211",
+        "path": ".github/workflows/tqqq-step06-okx-market-feed.yml",
+        "commit": "cdebb508fe3bacc2008532c85b624b071d920669",
+        "archive_source_preserved": "STEP06_R01/scripts/tqqq_step06_okx_market_probe.py"
+      }
+    ],
+    "default_branch_readback": {
+      "branch": "main",
+      "workflow_count": 21,
+      "okx_named_paths": 0,
+      "binance_spot_workflow": "ACTIVE"
+    },
+    "archive_policy": "Retain OKX scripts, historical candles, raw receipts, hashes and prior workflow runs as provenance only; do not execute or refresh them.",
+    "remaining_gate": "Protected Windows runtime and Master Connection provider binding plus actual consumer readback remain unverified."
   }
 }
