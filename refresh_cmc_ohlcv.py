@@ -6,9 +6,7 @@ All values are converted to USDT (CMC currency ID 825).
 """
 import csv
 import json
-import math
 import os
-import time
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -138,11 +136,17 @@ def read_history(path, asset):
         for row in reader:
             if row["provider"] != "COINMARKETCAP" or int(row["asset_id"]) != asset["id"]:
                 raise ValueError(f"CMC source identity mismatch: {path}")
-            if row["symbol"] != asset["symbol"] or row["status"] != "CLOSED":
-                raise ValueError(f"CMC symbol/finality mismatch: {path}")
+            if (row["symbol"] != asset["symbol"] or row["instrument_name"] != asset["name"]
+                or row["instrument_class"] != asset["class"] or row["status"] != "CLOSED"
+                or row["quote_currency"] != "USDT" or int(row["convert_id"]) != USD_TETHER_ID
+                or row["interval"] != "1d"):
+                raise ValueError(f"CMC source metadata/finality mismatch: {path}")
             stamp = parse_utc(row["open_time_utc"])
             if stamp.hour or stamp.minute or stamp.second or stamp.microsecond:
                 raise ValueError("Invalid cached CMC daily open boundary")
+            close_stamp = parse_utc(row["close_time_utc"])
+            if close_stamp != stamp + DAY - timedelta(milliseconds=1):
+                raise ValueError("Invalid cached CMC daily close boundary")
             day = stamp.date().isoformat()
             if day in rows:
                 raise ValueError(f"Duplicate cached CMC candle: {day}")
@@ -256,7 +260,7 @@ def output_row(asset, candle, fetched_at):
         "market_cap": candle["market_cap"],
         "close_time_utc": candle["close_time_utc"],
         "status": "CLOSED",
-        "fetched_at_utc": fetched_at,
+        "fetched_at_utc": candle.get("fetched_at_utc") or fetched_at,
     }
 
 
