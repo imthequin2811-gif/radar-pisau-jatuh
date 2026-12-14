@@ -6,3 +6,6 @@ Dashboard default dan ZIP pemulihan tersedia di [indeks Master Lock Radar aktif]
 ## Binance API documentation
 
 The official Binance Spot API documentation and the existing read-only market-data integration are indexed in [docs/binance](docs/binance/README.md).
+## Market-data source status
+
+The active scheduled collector uses the official Binance Spot Daily CLOSED data pipeline only. The former CoinMarketCap API collector has been removed from the active workflow. Files under `data/cmc/` are retained as historical archive snapshots only; they are not refreshed, not a live feed, and must not be treated as current data.
