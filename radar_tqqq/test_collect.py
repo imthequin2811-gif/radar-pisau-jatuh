@@ -1,6 +1,9 @@
 import datetime as dt
+import json
 import unittest
-from collect import coverage_time, daily_yahoo, parse_ndth, quote_yahoo, validate_row, UTC
+from unittest.mock import patch
+import urllib.parse
+from collect import coverage_time, daily_yahoo, parse_ndth, quote_yahoo, validate_row, yahoo, UTC
 
 class DataSafetyTests(unittest.TestCase):
     def test_missing_monday_prevents_false_tuesday_close(self):
@@ -33,6 +36,16 @@ class DataSafetyTests(unittest.TestCase):
         rows = daily_yahoo(fixture, now, min_date=dt.date(2010, 1, 1))
         self.assertEqual(len(rows), 300)
         self.assertEqual(rows[0]['date'], '2010-02-11')
+
+    def test_yahoo_history_request_uses_period_bounds_not_range_max(self):
+        payload = json.dumps({'chart': {'result': [{'meta': {'symbol': 'TQQQ'}}]}})
+        with patch('collect.download', return_value=payload) as mocked:
+            yahoo('TQQQ', '1d', period1=1265846400, period2=1797206400)
+        request_url = mocked.call_args.args[0]
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(request_url).query)
+        self.assertEqual(query['period1'], ['1265846400'])
+        self.assertEqual(query['period2'], ['1797206400'])
+        self.assertNotIn('range', query)
 
     def test_future_and_invalid_quotes_rejected(self):
         now = dt.datetime(2026, 11, 17, tzinfo=UTC)
