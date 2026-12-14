@@ -170,20 +170,21 @@ def fetch_symbol(symbol):
         raise ValueError(f"{symbol}: insufficient overlap with existing March 2024 cache")
 
     merged = merge_history(existing, archive_rows, int(time.time() * 1000))
-    if len(merged) <= len(existing) or merged[0][0] >= existing[0][0]:
+    merged_rows = [row for row, _status in merged]
+    if len(merged_rows) <= len(existing) or merged_rows[0][0] >= existing[0][0][0]:
         raise ValueError(f"{symbol}: archive did not extend earlier history")
 
     gaps = sum(
-        1 for left, right in zip(merged, merged[1:])
+        1 for left, right in zip(merged_rows, merged_rows[1:])
         if right[0] - left[0] > DAY_MS
     )
     print(
         f"{symbol}: {len(archive_rows)} verified archive rows; "
-        f"{len(merged)} CLOSED total; first {utc(merged[0][0])}; "
-        f"latest {utc(merged[-1][0])}; calendar gaps {gaps}",
+        f"{len(merged_rows)} CLOSED total; first {utc(merged_rows[0][0])}; "
+        f"latest {utc(merged_rows[-1][0])}; calendar gaps {gaps}",
         flush=True,
     )
-    return merged
+    return merged_rows
 
 
 def main():
