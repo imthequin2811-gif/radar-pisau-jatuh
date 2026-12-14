@@ -285,10 +285,249 @@ def output_row(asset, quote, fetched_at):
     }
 
 
+
+OHLCV_API_URL = "https://pro-api.coinmarketcap.com/v5/cryptocurrency/ohlcv/historical"
+OHLCV_START_DATE = date(2024, 3, 4)
+OHLCV_INITIAL_COUNT = 1200
+OHLCV_INCREMENTAL_COUNT = 30
+OHLCV_FINALITY_BASIS = "CMC_V5_HISTORICAL_COMPLETED_PERIOD_ONLY"
+OHLCV_COLUMNS = (
+    "provider", "source_endpoint", "asset_id", "symbol", "instrument_name",
+    "instrument_class", "quote_currency", "convert_id", "interval",
+    "open_time_utc", "high_time_utc", "low_time_utc", "close_time_utc",
+    "open", "high", "low", "close", "volume", "volume_unit",
+    "volume_status", "market_cap", "status", "finality_basis", "fetched_at_utc",
+)
+CRYPTO_OHLCV_ASSETS = (
+    {"file": "BTC_1D_ohlcv.csv", "id": 1, "symbol": "BTC", "name": "Bitcoin"},
+    {"file": "ETH_1D_ohlcv.csv", "id": 1027, "symbol": "ETH", "name": "Ethereum"},
+    {"file": "SOL_1D_ohlcv.csv", "id": 5426, "symbol": "SOL", "name": "Solana"},
+    {"file": "BNB_1D_ohlcv.csv", "id": 1839, "symbol": "BNB", "name": "BNB"},
+)
+
+
+def parse_ohlcv_payload(payload, asset, now):
+    status = payload.get("status", {})
+    if str(status.get("error_code", "")) != "0":
+        raise ValueError(
+            "CMC OHLCV API error "
+            + str(status.get("error_code"))
+            + ": "
+            + str(status.get("error_message", "unspecified"))
+        )
+    data = payload.get("data")
+    if not isinstance(data, list):
+        raise ValueError("CMC V5 OHLCV returned an unexpected data array")
+
+    parsed = {}
+    previous_open = None
+    fetched_at = utc_text(now)
+    for candle in data:
+        if not isinstance(candle, (list, tuple)) or len(candle) != 10:
+            raise ValueError("CMC V5 OHLCV candle must contain exactly 10 values")
+        open_raw, high_raw, low_raw, close_raw, volume_raw, market_cap_raw, open_raw_ts, high_raw_ts, low_raw_ts, close_raw_ts = candle
+        open_stamp = parse_utc(open_raw_ts)
+        close_stamp = parse_utc(close_raw_ts)
+        day = open_stamp.date()
+        day_text = day.isoformat()
+
+        if (
+            open_stamp.hour != 0 or open_stamp.minute != 0
+            or open_stamp.second != 0 or open_stamp.microsecond != 0
+            or close_stamp != close_time_for(day)
+        ):
+            raise ValueError(f"{asset['symbol']}: invalid CMC UTC daily candle boundary")
+        if close_stamp >= now:
+            # The endpoint normally excludes open periods; never promote one if returned.
+            continue
+        if previous_open is not None and open_stamp <= previous_open:
+            raise ValueError(f"{asset['symbol']}: duplicate or unordered CMC OHLCV candle")
+        previous_open = open_stamp
+
+        opening = decimal_or_none(open_raw, "open")
+        high = decimal_or_none(high_raw, "high")
+        low = decimal_or_none(low_raw, "low")
+        close = decimal_or_none(close_raw, "close")
+        volume = decimal_or_none(volume_raw, "volume")
+        market_cap = decimal_or_none(market_cap_raw, "market cap")
+        if (
+            any(value is None or value <= 0 for value in (opening, high, low, close))
+            or not (low <= min(opening, close) <= max(opening, close) <= high)
+        ):
+            raise ValueError(f"{asset['symbol']}: invalid CMC OHLC bounds")
+        if volume is not None and volume < 0:
+            raise ValueError(f"{asset['symbol']}: negative CMC volume")
+        if market_cap is not None and market_cap < 0:
+            raise ValueError(f"{asset['symbol']}: negative CMC market cap")
+
+        def optional_time(raw_time, field):
+            if raw_time in (None, ""):
+                return ""
+            stamp = parse_utc(raw_time)
+            if stamp < open_stamp or stamp > close_stamp:
+                raise ValueError(f"{asset['symbol']}: {field} outside candle interval")
+            return utc_text(stamp)
+
+        high_time = optional_time(high_raw_ts, "high time")
+        low_time = optional_time(low_raw_ts, "low time")
+        if day_text in parsed:
+            raise ValueError(f"{asset['symbol']}: duplicate CMC UTC daily candle")
+
+        parsed[day_text] = {
+            "provider": "COINMARKETCAP",
+            "source_endpoint": "/v5/cryptocurrency/ohlcv/historical",
+            "asset_id": asset["id"],
+            "symbol": asset["symbol"],
+            "instrument_name": asset["name"],
+            "instrument_class": "CMC_CRYPTOCURRENCY_AGGREGATE",
+            "quote_currency": "USDT",
+            "convert_id": USD_TETHER_ID,
+            "interval": "1d",
+            "open_time_utc": utc_text(open_stamp),
+            "high_time_utc": high_time,
+            "low_time_utc": low_time,
+            "close_time_utc": utc_text(close_stamp),
+            "open": str(opening),
+            "high": str(high),
+            "low": str(low),
+            "close": str(close),
+            "volume": "" if volume is None else str(volume),
+            "volume_unit": "USDT",
+            "volume_status": "UNAVAILABLE_PROVIDER_NULL" if volume is None else "AVAILABLE",
+            "market_cap": "" if market_cap is None else str(market_cap),
+            "status": "CLOSED",
+            "finality_basis": OHLCV_FINALITY_BASIS,
+            "fetched_at_utc": fetched_at,
+        }
+    if not parsed:
+        raise ValueError(f"{asset['symbol']}: CMC returned no completed Daily OHLCV candles")
+    return parsed
+
+
+def read_ohlcv_history(path, asset):
+    if not path.exists():
+        return {}
+    rows = {}
+    with path.open(newline="", encoding="utf-8-sig") as handle:
+        reader = csv.DictReader(handle)
+        if tuple(reader.fieldnames or ()) != OHLCV_COLUMNS:
+            raise ValueError(f"Unexpected CMC OHLCV schema: {path}")
+        for row in reader:
+            if (
+                row["provider"] != "COINMARKETCAP"
+                or int(row["asset_id"]) != asset["id"]
+                or row["symbol"] != asset["symbol"]
+                or row["instrument_name"] != asset["name"]
+                or row["instrument_class"] != "CMC_CRYPTOCURRENCY_AGGREGATE"
+                or row["source_endpoint"] != "/v5/cryptocurrency/ohlcv/historical"
+                or row["quote_currency"] != "USDT"
+                or int(row["convert_id"]) != USD_TETHER_ID
+                or row["interval"] != "1d"
+                or row["status"] != "CLOSED"
+                or row["finality_basis"] != OHLCV_FINALITY_BASIS
+                or row["volume_unit"] != "USDT"
+            ):
+                raise ValueError(f"CMC OHLCV source identity/status mismatch: {path}")
+            open_stamp = parse_utc(row["open_time_utc"])
+            close_stamp = parse_utc(row["close_time_utc"])
+            day = open_stamp.date()
+            if (
+                open_stamp.hour != 0 or open_stamp.minute != 0
+                or open_stamp.second != 0 or open_stamp.microsecond != 0
+                or close_stamp != close_time_for(day)
+            ):
+                raise ValueError("Invalid cached CMC UTC daily candle boundary")
+            values = [decimal_or_none(row[key], key) for key in ("open", "high", "low", "close")]
+            opening, high, low, close = values
+            if (
+                any(value is None or value <= 0 for value in values)
+                or not (low <= min(opening, close) <= max(opening, close) <= high)
+            ):
+                raise ValueError("Invalid cached CMC OHLC bounds")
+            if row["volume_status"] == "AVAILABLE":
+                volume = decimal_or_none(row["volume"], "volume")
+                if volume is None or volume < 0:
+                    raise ValueError("Invalid cached CMC volume")
+            elif row["volume_status"] == "UNAVAILABLE_PROVIDER_NULL":
+                if row["volume"] != "":
+                    raise ValueError("CMC null volume must remain empty")
+            else:
+                raise ValueError("Unknown CMC volume status")
+            if row["market_cap"]:
+                market_cap = decimal_or_none(row["market_cap"], "market cap")
+                if market_cap is None or market_cap < 0:
+                    raise ValueError("Invalid cached CMC market cap")
+            if day.isoformat() in rows:
+                raise ValueError(f"Duplicate cached CMC OHLCV candle: {day}")
+            rows[day.isoformat()] = dict(row)
+    return rows
+
+
+def request_ohlcv(asset, api_key, history, now):
+    if history:
+        start_day = date.fromisoformat(max(history)) - timedelta(days=2)
+        count = OHLCV_INCREMENTAL_COUNT
+    else:
+        start_day = OHLCV_START_DATE
+        count = OHLCV_INITIAL_COUNT
+
+    params = {
+        "id": str(asset["id"]),
+        "interval": "1d",
+        "time_start": f"{start_day.isoformat()}T00:00:00.000Z",
+        "count": str(count),
+        "convert_id": str(USD_TETHER_ID),
+    }
+    request = Request(
+        OHLCV_API_URL + "?" + urlencode(params),
+        headers={
+            "Accept": "application/json",
+            "X-CMC_PRO_API_KEY": api_key,
+            "User-Agent": "Radar-CMC-V5-Daily-OHLCV/1.0",
+        },
+    )
+    with urlopen(request, timeout=30) as response:
+        payload = json.load(response)
+    parsed = parse_ohlcv_payload(payload, asset, now)
+    if history and max(history) not in parsed:
+        raise ValueError(f"{asset['symbol']}: CMC OHLCV incremental overlap missing")
+    return parsed
+
+
+def merge_ohlcv_history(history, fetched):
+    merged = dict(history)
+    for day, candle in fetched.items():
+        previous = history.get(day)
+        if previous:
+            for field in ("open", "high", "low", "close", "volume"):
+                old_value = previous[field]
+                new_value = candle[field]
+                if old_value == "" and new_value == "":
+                    continue
+                if old_value == "" or new_value == "" or Decimal(old_value) != Decimal(new_value):
+                    raise ValueError(f"Previously CLOSED CMC OHLCV changed: {day} {field}")
+            continue
+        merged[day] = candle
+    if len(merged) < 600:
+        raise ValueError("CMC OHLCV history has fewer than 600 CLOSED daily candles")
+    return {day: merged[day] for day in sorted(merged)}
+
+
+def write_ohlcv_history(path, rows):
+    temporary = path.with_suffix(".csv.tmp")
+    with temporary.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=OHLCV_COLUMNS, lineterminator="\\n")
+        writer.writeheader()
+        for day in sorted(rows):
+            writer.writerow(rows[day])
+    temporary.replace(path)
+
+
 def main():
     api_key = os.environ.get("CMC_PRO_API_KEY", "").strip()
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    snapshots = {}
+    reference_snapshots = {}
+    ohlcv_snapshots = {}
     now = datetime.now(UTC)
     fetched_at = utc_text(now)
     cutoff = (now - timedelta(days=INITIAL_COUNT)).date().isoformat()
@@ -300,17 +539,16 @@ def main():
             if not history:
                 raise RuntimeError("CMC_PRO_API_KEY GitHub Secret is missing and no CLOSED reference cache exists")
             print(f"{asset['symbol']}: CMC key unavailable; retaining {len(history)} cached CLOSED reference rows")
-            snapshots[asset["symbol"]] = history
+            reference_snapshots[asset["symbol"]] = history
             continue
 
         try:
             fetched = request_quotes(asset, api_key, history, now)
             merged = merge_history(history, fetched)
             merged = {day: row for day, row in merged.items() if day >= cutoff}
-            snapshots[asset["symbol"]] = merged
+            reference_snapshots[asset["symbol"]] = merged
             print(
-                f"{asset['symbol']} id={asset['id']}: "
-                f"{len(fetched)} CMC Daily Close references fetched; "
+                f"{asset['symbol']}: {len(fetched)} CMC Daily Close references fetched; "
                 f"{len(merged)} retained; latest CLOSED reference {max(merged)}",
                 flush=True,
             )
@@ -320,23 +558,66 @@ def main():
                     f"{asset['symbol']}: no valid CMC Daily Close reference or cache: {error}"
                 ) from error
             print(
-                f"{asset['symbol']}: CMC unavailable/delayed ({error}); "
+                f"{asset['symbol']}: CMC reference unavailable/delayed ({error}); "
                 f"using {len(history)} cached CLOSED reference rows; latest {max(history)}",
                 flush=True,
             )
-            snapshots[asset["symbol"]] = history
+            reference_snapshots[asset["symbol"]] = history
 
-    # Replace files only after all four assets have a validated snapshot or valid cache.
+    for asset in CRYPTO_OHLCV_ASSETS:
+        path = OUTPUT_DIR / asset["file"]
+        history = read_ohlcv_history(path, asset)
+        if not api_key:
+            if len(history) < 600:
+                raise RuntimeError(
+                    f"{asset['symbol']}: CMC key missing and no valid CLOSED OHLCV cache exists"
+                )
+            print(
+                f"{asset['symbol']}: CMC key unavailable; retaining "
+                f"{len(history)} cached CLOSED OHLCV candles; latest {max(history)}",
+                flush=True,
+            )
+            ohlcv_snapshots[asset["symbol"]] = history
+            continue
+
+        try:
+            fetched = request_ohlcv(asset, api_key, history, now)
+            merged = merge_ohlcv_history(history, fetched)
+            ohlcv_snapshots[asset["symbol"]] = merged
+            print(
+                f"{asset['symbol']}: {len(fetched)} CMC V5 Daily OHLCV candles fetched; "
+                f"{len(merged)} retained; latest CLOSED {max(merged)}",
+                flush=True,
+            )
+        except (HTTPError, URLError, OSError, ValueError, TypeError, KeyError, InvalidOperation) as error:
+            if len(history) < 600:
+                raise RuntimeError(
+                    f"{asset['symbol']}: no valid CMC V5 OHLCV or CLOSED cache: {error}"
+                ) from error
+            print(
+                f"{asset['symbol']}: CMC V5 OHLCV unavailable/delayed ({error}); "
+                f"using {len(history)} cached CLOSED candles; latest {max(history)}",
+                flush=True,
+            )
+            ohlcv_snapshots[asset["symbol"]] = history
+
+    # Replace files only after all reference and OHLCV assets have a validated snapshot or cache.
     for asset in ASSETS:
         path = OUTPUT_DIR / asset["file"]
         temporary = path.with_suffix(".csv.tmp")
         with temporary.open("w", newline="", encoding="utf-8") as handle:
-            writer = csv.DictWriter(handle, fieldnames=COLUMNS, lineterminator="\n")
+            writer = csv.DictWriter(handle, fieldnames=COLUMNS, lineterminator="\\n")
             writer.writeheader()
-            for day in sorted(snapshots[asset["symbol"]]):
-                writer.writerow(output_row(asset, snapshots[asset["symbol"]][day], fetched_at))
+            for day in sorted(reference_snapshots[asset["symbol"]]):
+                writer.writerow(output_row(asset, reference_snapshots[asset["symbol"]][day], fetched_at))
         temporary.replace(path)
 
+    for asset in CRYPTO_OHLCV_ASSETS:
+        write_ohlcv_history(OUTPUT_DIR / asset["file"], ohlcv_snapshots[asset["symbol"]])
+
+
+if __name__ == "__main__":
+    main()
 
 if __name__ == "__main__":
     main()
