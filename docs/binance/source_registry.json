@@ -79,7 +79,7 @@
   "execution_cleanup": {
     "effective_date": "2026-12-15",
     "authority": "OWNER_DECISION_2026-12-14",
-    "status": "PASS_GITHUB_OKX_WORKFLOW_DISABLEMENT",
+    "status": "PASS_GITHUB_OKX_WORKFLOW_DISABLEMENT_ALL_DISCOVERED_BRANCHES",
     "disabled_workflows": [
       {
         "branch": "m01-okx-history-extension-20261213",
@@ -98,6 +98,42 @@
         "path": ".github/workflows/tqqq-step06-okx-market-feed.yml",
         "commit": "cdebb508fe3bacc2008532c85b624b071d920669",
         "archive_source_preserved": "STEP06_R01/scripts/tqqq_step06_okx_market_probe.py"
+      },
+      {
+        "branch": "tqqq-step01a-c02-readonly-20261212",
+        "path": ".github/workflows/tqqq-step06-okx-market-feed.yml",
+        "commit": "1fc4137f9111de57064d5cba01a3ce3583b729ed",
+        "archive_source_preserved": "STEP06_R01/scripts/tqqq_step06_okx_market_probe.py"
+      },
+      {
+        "branch": "tqqq-step01a-d-websocket-20261212",
+        "path": ".github/workflows/tqqq-step06-okx-market-feed.yml",
+        "commit": "569e0676921ddc770c4c19ae3173beed6f4095a4",
+        "archive_source_preserved": "STEP06_R01/scripts/tqqq_step06_okx_market_probe.py"
+      },
+      {
+        "branch": "tqqq-step01a-e-backed-metadata-20261212",
+        "path": ".github/workflows/tqqq-step06-okx-market-feed.yml",
+        "commit": "3aa849ee9643a67f95c37e3cfcf0318d16f2c5e7",
+        "archive_source_preserved": "STEP06_R01/scripts/tqqq_step06_okx_market_probe.py"
+      },
+      {
+        "branch": "tqqq-step01a-f-final-review-20261212",
+        "path": ".github/workflows/tqqq-step06-okx-market-feed.yml",
+        "commit": "6bb7a98e9646226c288bb7fa7018607f2a5f0866",
+        "archive_source_preserved": "STEP06_R01/scripts/tqqq_step06_okx_market_probe.py"
+      },
+      {
+        "branch": "tqqq-step01a-g-repair01-20261212",
+        "path": ".github/workflows/tqqq-step06-okx-market-feed.yml",
+        "commit": "01fa3cdeafdf22345aa0c3237da0a0b60c6c6d2c",
+        "archive_source_preserved": "STEP06_R01/scripts/tqqq_step06_okx_market_probe.py"
+      },
+      {
+        "branch": "tqqq-step07-eod-close-parity-20261212",
+        "path": ".github/workflows/tqqq-step06-okx-market-feed.yml",
+        "commit": "4b23dfae091a48cb9b183d05fa72e455cb91480e",
+        "archive_source_preserved": "STEP06_R01/scripts/tqqq_step06_okx_market_probe.py"
       }
     ],
     "default_branch_readback": {
@@ -107,6 +143,88 @@
       "binance_spot_workflow": "ACTIVE"
     },
     "archive_policy": "Retain OKX scripts, historical candles, raw receipts, hashes and prior workflow runs as provenance only; do not execute or refresh them.",
-    "remaining_gate": "Protected Windows runtime and Master Connection provider binding plus actual consumer readback remain unverified."
+    "remaining_gate": "Protected Windows runtime and Master Connection provider binding plus actual consumer readback remain unverified; ASTRA native Master System daily/graph execution remains NOT_RUN.",
+    "research_branch_readback": {
+      "disabled_workflow_copies": 9,
+      "source_archives_preserved": true,
+      "disabled_branches": [
+        "tqqq-step01a-c02-readonly-20261212",
+        "tqqq-step01a-d-websocket-20261212",
+        "tqqq-step01a-e-backed-metadata-20261212",
+        "tqqq-step01a-f-final-review-20261212",
+        "tqqq-step01a-g-repair01-20261212",
+        "tqqq-step07-eod-close-parity-20261212",
+        "m01-okx-history-extension-20261213",
+        "m01-spot-network-probe-20261211",
+        "tqqq-step06-okx-market-feed-20261211"
+      ]
+    }
+  },
+  "binance_pipeline_validation": {
+    "checked_at": "2026-12-15",
+    "daily_run_id": 49273894998,
+    "daily_run_conclusion": "SUCCESS",
+    "daily_run_event": "PUSH",
+    "daily_collector": "PASS",
+    "daily_collector_host": "data-api.binance.vision",
+    "latest_closed_utc": "2026-12-13T00:00:00Z",
+    "assets": {
+      "BTCUSDT": {
+        "rows": 1015,
+        "latest": "2026-12-13T00:00:00Z",
+        "status": "CLOSED"
+      },
+      "ETHUSDT": {
+        "rows": 1015,
+        "latest": "2026-12-13T00:00:00Z",
+        "status": "CLOSED"
+      },
+      "SOLUSDT": {
+        "rows": 1015,
+        "latest": "2026-12-13T00:00:00Z",
+        "status": "CLOSED"
+      },
+      "BNBUSDT": {
+        "rows": 1015,
+        "latest": "2026-12-13T00:00:00Z",
+        "status": "CLOSED"
+      }
+    },
+    "backfill_run_id": 49290769095,
+    "backfill_conclusion": "SUCCESS",
+    "historical_closed_rows": {
+      "BTCUSDT": {
+        "rows": 3406,
+        "first": "2017-08-17T00:00:00Z",
+        "last": "2026-12-13T00:00:00Z",
+        "calendar_gaps": 0
+      },
+      "ETHUSDT": {
+        "rows": 3406,
+        "first": "2017-08-17T00:00:00Z",
+        "last": "2026-12-13T00:00:00Z",
+        "calendar_gaps": 0
+      },
+      "SOLUSDT": {
+        "rows": 2316,
+        "first": "2020-08-11T00:00:00Z",
+        "last": "2026-12-13T00:00:00Z",
+        "calendar_gaps": 0
+      },
+      "BNBUSDT": {
+        "rows": 3325,
+        "first": "2017-11-06T00:00:00Z",
+        "last": "2026-12-13T00:00:00Z",
+        "calendar_gaps": 0
+      }
+    },
+    "provider_scope": "BINANCE_SPOT_DAILY_RAW_OHLCV",
+    "consumer_status": "GITHUB_PIPELINE_VALIDATED; MASTER_CONNECTION_READBACK_NOT_RUN"
+  },
+  "strategy_consumer_compatibility": {
+    "status": "HOLD_NOT_PROMOTED",
+    "reason": "Existing GitHub build_radar.py produces annual-anchored 4D/6D/12D/18D CCI20 outputs; canonical MI timeframe and CCI contracts differ. Do not wire this derived radar output into the canonical engine without separate parity validation.",
+    "raw_daily_ohlcv_reuse": "AUTHORIZED_CANDIDATE",
+    "derived_radar_outputs": "REFERENCE_ONLY_NOT_CANONICAL"
   }
 }
