@@ -85,7 +85,7 @@ jobs:
             echo "::warning::CMC_PRO_API_KEY / CMC_API_KEY secret is missing; CMC collector will be skipped."
           fi
 
-      - name: Download CMC Basic Daily Close References
+      - name: Download CMC Daily References and V5 OHLCV
         id: cmc_refresh
         if: steps.cmc_key.outputs.available == 'true'
         continue-on-error: true
