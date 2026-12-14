@@ -29,7 +29,27 @@ def paginate_candles(symbol, now_ms, get_page):
             raise ValueError("Binance kline response is not a list")
         if not candles:
             break
-        validate(candles, now_ms, minimum=1)
+        try:
+            validate(candles, now_ms, minimum=1)
+        except ValueError as exc:
+            previous = None
+            for index, row in enumerate(candles):
+                start, end = row[0], row[6]
+                if (
+                    type(start) is not int or type(end) is not int
+                    or start < 0 or start > now_ms or start % DAY_MS
+                    or end != start + DAY_MS - 1
+                    or (previous is not None and start <= previous)
+                ):
+                    raise ValueError(
+                        f"Invalid Binance timestamp at page row {index}: "
+                        f"start={start}, start_utc={utc(start) if type(start) is int and start >= 0 else 'INVALID'}, "
+                        f"start_mod_day={start % DAY_MS if type(start) is int else 'INVALID'}, "
+                        f"end={end}, expected_end={start + DAY_MS - 1 if type(start) is int else 'INVALID'}, "
+                        f"now_ms={now_ms}"
+                    ) from exc
+                previous = start
+            raise
         if candles[0][0] < cursor:
             raise ValueError("Binance returned a candle before requested startTime")
         if last_seen is not None and candles[0][0] <= last_seen:
