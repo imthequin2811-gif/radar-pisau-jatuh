@@ -486,8 +486,22 @@ def request_ohlcv(asset, api_key, history, now):
             "User-Agent": "Radar-CMC-V5-Daily-OHLCV/1.0",
         },
     )
-    with urlopen(request, timeout=30) as response:
-        payload = json.load(response)
+    try:
+        with urlopen(request, timeout=30) as response:
+            payload = json.load(response)
+    except HTTPError as error:
+        body = error.read().decode("utf-8", errors="replace")
+        try:
+            error_payload = json.loads(body)
+            api_status = error_payload.get("status", {})
+            api_code = api_status.get("error_code", "")
+            api_message = api_status.get("error_message", "")
+        except (ValueError, TypeError):
+            api_code = ""
+            api_message = body[:500]
+        raise ValueError(
+            f"CMC V5 OHLCV HTTP {error.code}; API error {api_code}: {api_message}"
+        ) from error
     parsed = parse_ohlcv_payload(payload, asset, now)
     if history and max(history) not in parsed:
         raise ValueError(f"{asset['symbol']}: CMC OHLCV incremental overlap missing")
