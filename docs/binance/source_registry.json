@@ -61,5 +61,19 @@
     "48D",
     "96D"
   ],
-  "custom_native_intervals_note": "These intervals are not provided as native Binance Spot Klines. Current 4D/6D/12D/18D outputs are annual-anchored UTC derivations from 1D data."
+  "custom_native_intervals_note": "These intervals are not provided as native Binance Spot Klines. Current 4D/6D/12D/18D outputs are annual-anchored UTC derivations from 1D data.",
+  "operational_route_lock": {
+    "effective_date": "2026-12-14",
+    "authority": "OWNER_DECISION",
+    "binance_route": "GITHUB_ACTIONS_ONLY",
+    "okx": "PERMANENTLY_REJECTED",
+    "okx_fallback": false,
+    "okx_auto_recovery": false,
+    "cmc_github": "PERMANENTLY_REJECTED",
+    "independent_cmc": "AUTHORIZED_PER_CANONICAL",
+    "coinalyze": "EXCLUDED",
+    "historical_rejected_provider_data": "PROVENANCE_ONLY_NOT_ACTIVE",
+    "canonical_policy": "https://docs.google.com/document/d/17eeC9RZ5axHf9mUKJVQ1_F0QpTvotZ1nFTVgCkMcTNY/edit",
+    "runtime_migration": "PENDING"
+  }
 }
