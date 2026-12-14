@@ -12,6 +12,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   scan:
+    if: ${{ false }} # Disabled: Coinalyze is permanently blacklisted by MASTER INTELLIGENCE V2.0.
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
