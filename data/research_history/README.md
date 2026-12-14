@@ -33,3 +33,21 @@ These files extend historical research coverage. They are not automatically prom
 - Research-only files are not inputs to automated production signals until source identity, rights, timestamp/session contract, continuity, and CLOSED eligibility are independently accepted.
 - CMC GitHub remains REJECTED and is not restored, read, or used by this extension.
 - Binance Spot history remains sourced only through the authorized GitHub Actions workflow; no direct Binance calls are made from ChatGPT.
+
+
+## Binance Spot — full historical CLOSED archive
+
+- Local canonical raw files remain under `data/binance/`: BTCUSDT, ETHUSDT, SOLUSDT and BNBUSDT, 1D Spot OHLCV.
+- Backfill transport: the official Binance Vision monthly ZIP archive at `data.binance.vision`, executed only in GitHub Actions by `.github/workflows/binance-history-backfill.yml`.
+- Each monthly ZIP's published SHA256 checksum was downloaded and verified before parsing. The monthly archive overlaps March 2024 with the pre-existing cache; existing overlapping OHLCV was preserved and matched before merge.
+- Binance Spot source rows: BTCUSDT 3,406 rows (2017-08-17 to 2026-12-13); ETHUSDT 3,406 rows (2017-08-17 to 2026-12-13); BNBUSDT 3,325 rows (2017-11-06 to 2026-12-13); SOLUSDT 2,316 rows (2020-08-11 to 2026-12-13).
+- Readback checks: zero duplicate timestamps, zero calendar gaps, zero OHLC-bound failures, all rows explicitly marked CLOSED. Timestamp parser handles the Binance Spot archive's switch from milliseconds to microseconds on 2025-01-01.
+- Official source terms: Binance Vision Dataset Terms v1.0 (last updated 2026-08-26) apply CC BY-NC-SA 4.0 and limit use to non-commercial personal research/backtesting. They prohibit live proprietary trading execution, commercial order generation and paid signal distribution. Keep this archive research-only and retain Binance Vision attribution and the same license on redistributed derivatives.
+- The active incremental collector remains the existing GitHub Actions route. No direct Binance call was made by ChatGPT. The full-history backfill does not itself rebuild Radar outputs.
+
+## TQQQ — extended daily OHLC archive
+
+- Existing archive: `data/tqqq_radar/market-data.json`; existing GitHub collector now requests Yahoo Finance from 2010-02-11 using explicit period bounds.
+- Readback: 4,235 daily rows, 2010-02-11 through 2026-12-11; zero duplicate dates, zero OHLC-bound violations, zero weekend rows. The 920 date gaps are expected NASDAQ non-trading days (weekends/holidays), not filled or interpolated.
+- Yahoo OHLC is split-adjusted, not dividend-adjusted; no volume is present. The dashboard display start is now 2010-02-11.
+- Keep as a research archive only: provider redistribution rights and a native Nasdaq feed receipt are not certified. Do not merge this series with CMC tokenized TQQQ or TQQQx/xTQQQ representations.
