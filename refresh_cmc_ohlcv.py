@@ -26,6 +26,7 @@ DAY = timedelta(days=1)
 USD_TETHER_ID = 825
 INITIAL_COUNT = 365
 INCREMENTAL_COUNT = 30
+MAX_CLOSE_LAG_SECONDS = 900
 CLOSE_ANCHOR = "23:59:00.000Z"
 COLUMNS = (
     "provider", "asset_id", "symbol", "instrument_name", "instrument_class",
@@ -128,7 +129,7 @@ def read_history(path, asset):
                 raise ValueError("Invalid CMC UTC daily close boundary")
             if price is None or price <= 0:
                 raise ValueError("CMC close reference price must be positive")
-            if lag is None or lag < 0 or lag > Decimal(86400):
+            if lag is None or lag < 0 or lag > Decimal(MAX_CLOSE_LAG_SECONDS):
                 raise ValueError("Invalid CMC close reference lag")
             if row["volume_24h"]:
                 volume = decimal_or_none(row["volume_24h"], "rolling 24h volume")
@@ -201,7 +202,6 @@ def request_quotes(asset, api_key, history, now):
         quote_map = raw.get("quote")
         if not isinstance(quote_map, dict):
             raise ValueError(f"{asset['symbol']}: CMC quote payload is not a currency map")
-        print(f"{asset['symbol']}: CMC returned quote currencies {list(quote_map.keys())}", flush=True)
         currency_key = next((key for key in quote_map if str(key).upper() == "USDT"), None)
         if currency_key is None:
             raise ValueError(f"{asset['symbol']}: CMC USDT conversion is missing; returned currencies={list(quote_map.keys())}")
@@ -230,6 +230,8 @@ def request_quotes(asset, api_key, history, now):
         previous_day = day
 
         lag_seconds = Decimal(str((close_stamp - quote_stamp).total_seconds()))
+        if lag_seconds < 0 or lag_seconds > Decimal(MAX_CLOSE_LAG_SECONDS):
+            raise ValueError(f"{asset['symbol']}: last UTC-day quote is too delayed ({lag_seconds}s)")
         parsed[day_text] = {
             "quote_date_utc": day_text,
             "period_timestamp_utc": utc_text(period_stamp),
