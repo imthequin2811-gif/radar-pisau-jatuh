@@ -34,7 +34,7 @@ jobs:
 
   collect:
     needs: selftest
-    if: github.event_name != 'pull_request'
+    if: ${{ false }} # Disabled: Coinalyze and its Binance Spot input are blacklisted.
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
