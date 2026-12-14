@@ -281,7 +281,7 @@ def output_row(asset, quote, fetched_at):
         "market_cap": quote["market_cap"],
         "close_lag_seconds": quote["close_lag_seconds"],
         "status": "CLOSED_REFERENCE",
-        "fetched_at_utc": fetched_at,
+        "fetched_at_utc": quote.get("fetched_at_utc") or fetched_at,
     }
 
 
