@@ -1,4 +1,4 @@
-name: Binance Spot Auto Update
+name: Binance + CoinMarketCap Daily Auto Update
 
 on:
   workflow_dispatch:
@@ -7,18 +7,19 @@ on:
       - main
     paths:
       - "refresh_binance_spot.py"
+      - "refresh_cmc_ohlcv.py"
       - "build_radar.py"
       - ".github/workflows/main.yml"
   schedule:
-    # Two daily runs: 07:05 WIB and 19:05 WIB.
-    - cron: '5 0 * * *'
+    # Two daily runs; first is after CMC's documented 5-10 minute UTC close publication delay.
+    - cron: '15 0 * * *'
     - cron: '5 12 * * *'
 
 permissions:
   contents: write
 
 concurrency:
-  group: binance-auto-update
+  group: market-data-daily-update
   cancel-in-progress: false
 
 jobs:
@@ -36,12 +37,12 @@ jobs:
           python-version: '3.12'
 
       - name: Validate Python syntax
-        run: python -m py_compile refresh_binance_spot.py build_radar.py
+        run: python -m py_compile refresh_binance_spot.py refresh_cmc_ohlcv.py build_radar.py
 
       - name: Download Binance Daily CLOSED OHLCV
         run: python refresh_binance_spot.py
 
-      - name: Validate CLOSED source cache
+      - name: Validate Binance CLOSED source cache
         shell: python
         run: |
           import csv
@@ -63,17 +64,57 @@ jobs:
                   assert v >= 0, f"{symbol}: negative volume"
               print(f"{symbol}: PASS — {len(rows)} CLOSED daily candles; latest {dates[-1]}")
 
-      - name: Build CCI WMA radar from CLOSED data
+      - name: Build Binance CCI WMA radar from CLOSED data
         run: python build_radar.py
 
-      - name: Commit updated CSV
+      - name: Download CMC Pro Daily CLOSED OHLCV
+        env:
+          CMC_PRO_API_KEY: ${{ secrets.CMC_PRO_API_KEY }}
+        run: python refresh_cmc_ohlcv.py
+
+      - name: Validate CMC CLOSED source cache
+        shell: python
+        run: |
+          import csv
+          from decimal import Decimal
+          from pathlib import Path
+
+          assets = (
+              ("BTC_1_1D_source.csv", 1, "BTC"),
+              ("TQQQ_40560_1D_source.csv", 40560, "TQQQ"),
+              ("XAU_39344_1D_source.csv", 39344, "XAU"),
+              ("BZ_39804_1D_source.csv", 39804, "BZ"),
+          )
+          for filename, asset_id, symbol in assets:
+              path = Path("data/cmc") / filename
+              with path.open(newline="", encoding="utf-8-sig") as handle:
+                  rows = list(csv.DictReader(handle))
+              assert rows, f"{symbol}: no CMC CLOSED candles"
+              assert all(r["provider"] == "COINMARKETCAP" for r in rows), f"{symbol}: provider mismatch"
+              assert all(int(r["asset_id"]) == asset_id and r["symbol"] == symbol for r in rows), f"{symbol}: asset identity mismatch"
+              assert all(r["quote_currency"] == "USDT" and r["convert_id"] == "825" for r in rows), f"{symbol}: quote mismatch"
+              assert all(r["interval"] == "1d" and r["status"] == "CLOSED" for r in rows), f"{symbol}: interval/finality mismatch"
+              dates = [r["open_time_utc"] for r in rows]
+              assert len(dates) == len(set(dates)), f"{symbol}: duplicate CMC daily candle"
+              for r in rows:
+                  o, h, l, c = (Decimal(r[k]) for k in ("open", "high", "low", "close"))
+                  assert Decimal(0) < l <= min(o, c) <= max(o, c) <= h, f"{symbol}: invalid OHLC"
+                  if r["volume"]:
+                      assert Decimal(r["volume"]) >= 0, f"{symbol}: negative volume"
+              print(f"{symbol} id={asset_id}: PASS — {len(rows)} CMC CLOSED candles; latest {dates[-1]}")
+
+      - name: Commit updated market data
+        if: always()
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/binance/ data/radar/
+          if compgen -G "data/cmc/*.csv" > /dev/null; then
+            git add data/cmc/*.csv
+          fi
           if ! git diff --cached --quiet; then
-            git commit -m "Auto update Binance Spot Daily CLOSED OHLCV"
+            git commit -m "Auto update Binance and CMC Daily CLOSED market data"
             git push
           else
             echo "No changes"
