@@ -21,7 +21,7 @@ def candle(day, volume=1000.0, high_time="12:00:00.000", low_time="02:00:00.000"
         volume,
         500000.0,
         f"{day}T00:00:00.000Z",
-        f"{day}T{high_time}Z" if high_time else None,
+        (f"{high_time}Z" if "T" in high_time else f"{day}T{high_time}Z") if high_time else None,
         f"{day}T{low_time}Z" if low_time else None,
         f"{day}T23:59:59.999Z",
     ]
