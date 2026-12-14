@@ -1,18 +1,16 @@
-name: Binance + CoinMarketCap Daily Auto Update
+name: Binance Spot Daily Auto Update
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
-      - fastsync-cmc-v5-ohlcv-r01
     paths:
       - "refresh_binance_spot.py"
-      - "refresh_cmc_ohlcv.py"
       - "build_radar.py"
       - ".github/workflows/main.yml"
   schedule:
-    # Two daily runs; first is after CMC's documented 5-10 minute UTC close publication delay.
+    # Two daily runs for Binance Spot Daily CLOSED data.
     - cron: '15 0 * * *'
     - cron: '5 12 * * *'
 
@@ -38,10 +36,7 @@ jobs:
           python-version: '3.12'
 
       - name: Validate Python syntax
-        run: python -m py_compile refresh_binance_spot.py refresh_cmc_ohlcv.py build_radar.py
-
-      - name: Test CMC V5 OHLCV parser offline
-        run: python -m unittest discover -s tests -p "test_cmc_ohlcv.py"
+        run: python -m py_compile refresh_binance_spot.py build_radar.py
 
       - name: Download Binance Daily CLOSED OHLCV
         run: python refresh_binance_spot.py
@@ -71,145 +66,6 @@ jobs:
       - name: Build Binance CCI WMA radar from CLOSED data
         run: python build_radar.py
 
-      - name: Check CMC Pro API key secret
-        id: cmc_key
-        env:
-          CMC_PRO_API_KEY: ${{ secrets.CMC_PRO_API_KEY || secrets.CMC_API_KEY }}
-        shell: bash
-        run: |
-          if [ -n "$CMC_PRO_API_KEY" ]; then
-            echo "available=true" >> "$GITHUB_OUTPUT"
-            echo "CMC Pro API key secret is configured (value hidden)."
-          else
-            echo "available=false" >> "$GITHUB_OUTPUT"
-            echo "::warning::CMC_PRO_API_KEY / CMC_API_KEY secret is missing; CMC collector will be skipped."
-          fi
-
-      - name: Download CMC Daily References and V5 OHLCV
-        id: cmc_refresh
-        if: steps.cmc_key.outputs.available == 'true'
-        continue-on-error: true
-        env:
-          CMC_PRO_API_KEY: ${{ secrets.CMC_PRO_API_KEY || secrets.CMC_API_KEY }}
-        run: python refresh_cmc_ohlcv.py
-
-      - name: Validate CMC Daily Close Reference cache
-        if: steps.cmc_refresh.outcome == 'success'
-        shell: python
-        run: |
-          import csv
-          from datetime import date, datetime, timedelta, timezone
-          from decimal import Decimal
-          from pathlib import Path
-
-          assets = (
-              ("BTC_1_1D_close_reference.csv", 1, "BTC"),
-              ("TQQQ_40560_1D_close_reference.csv", 40560, "TQQQ"),
-              ("XAU_39344_1D_close_reference.csv", 39344, "XAU"),
-              ("BZ_39804_1D_close_reference.csv", 39804, "BZ"),
-          )
-          now = datetime.now(timezone.utc)
-
-          def parse_utc(value):
-              stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
-              assert stamp.tzinfo is not None and stamp.utcoffset() == timedelta(0), "timestamp must be UTC"
-              return stamp.astimezone(timezone.utc)
-
-          for filename, asset_id, symbol in assets:
-              path = Path("data/cmc") / filename
-              with path.open(newline="", encoding="utf-8-sig") as handle:
-                  rows = list(csv.DictReader(handle))
-              assert rows, f"{symbol}: no CMC Daily Close reference rows"
-              assert all(r["provider"] == "COINMARKETCAP" for r in rows), f"{symbol}: provider mismatch"
-              assert all(int(r["asset_id"]) == asset_id and r["symbol"] == symbol for r in rows), f"{symbol}: asset identity mismatch"
-              assert all(r["quote_currency"] == "USDT" and r["convert_id"] == "825" for r in rows), f"{symbol}: quote mismatch"
-              assert all(r["interval"] == "24h" and r["status"] == "CLOSED_REFERENCE" for r in rows), f"{symbol}: interval/status mismatch"
-              dates = [r["quote_date_utc"] for r in rows]
-              assert len(dates) == len(set(dates)), f"{symbol}: duplicate UTC daily reference"
-              for r in rows:
-                  price = Decimal(r["close_price"])
-                  lag = Decimal(r["close_lag_seconds"])
-                  period_ts = parse_utc(r["period_timestamp_utc"])
-                  quote_ts = parse_utc(r["quote_timestamp_utc"])
-                  close_ts = parse_utc(r["close_time_utc"])
-                  assert price.is_finite() and price > 0, f"{symbol}: invalid close reference"
-                  assert period_ts.date().isoformat() == r["quote_date_utc"], f"{symbol}: period/date mismatch"
-                  assert quote_ts.date() == period_ts.date(), f"{symbol}: quote timestamp crossed UTC day"
-                  assert quote_ts <= close_ts <= now, f"{symbol}: quote is not a completed UTC-day reference"
-                  assert Decimal(0) <= lag <= Decimal(900), f"{symbol}: close reference is delayed beyond 15 minutes"
-                  if r["volume_24h"]:
-                      volume_24h = Decimal(r["volume_24h"])
-                      assert volume_24h.is_finite() and volume_24h >= 0, f"{symbol}: invalid rolling 24h volume"
-              latest = max(dates)
-              print(f"{symbol} id={asset_id}: PASS — {len(rows)} CLOSED daily close references; latest {latest}; volume_24h retained separately")
-      
-      
-      - name: Validate CMC V5 Daily OHLCV cache
-        if: steps.cmc_refresh.outcome == 'success'
-        shell: python
-        run: |
-          import csv
-          from datetime import datetime, timedelta, timezone
-          from decimal import Decimal
-          from pathlib import Path
-
-          assets = (
-              ("BTC_1D_ohlcv.csv", 1, "BTC", "Bitcoin"),
-              ("ETH_1D_ohlcv.csv", 1027, "ETH", "Ethereum"),
-              ("SOL_1D_ohlcv.csv", 5426, "SOL", "Solana"),
-              ("BNB_1D_ohlcv.csv", 1839, "BNB", "BNB"),
-          )
-          now = datetime.now(timezone.utc)
-
-          def parse_utc(value):
-              stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
-              assert stamp.tzinfo is not None and stamp.utcoffset() == timedelta(0), "timestamp must be UTC"
-              return stamp.astimezone(timezone.utc)
-
-          for filename, asset_id, symbol, name in assets:
-              path = Path("data/cmc") / filename
-              with path.open(newline="", encoding="utf-8-sig") as handle:
-                  rows = list(csv.DictReader(handle))
-              assert len(rows) >= 600, f"{symbol}: fewer than 600 CMC CLOSED daily candles"
-              dates = [r["open_time_utc"] for r in rows]
-              assert len(dates) == len(set(dates)), f"{symbol}: duplicate CMC daily candle"
-              for r in rows:
-                  assert r["provider"] == "COINMARKETCAP", f"{symbol}: provider mismatch"
-                  assert int(r["asset_id"]) == asset_id and r["symbol"] == symbol and r["instrument_name"] == name, f"{symbol}: asset identity mismatch"
-                  assert r["instrument_class"] == "CMC_CRYPTOCURRENCY_AGGREGATE", f"{symbol}: instrument class mismatch"
-                  assert r["quote_currency"] == "USDT" and r["convert_id"] == "825", f"{symbol}: quote basis mismatch"
-                  assert r["interval"] == "1d" and r["status"] == "CLOSED", f"{symbol}: interval/finality mismatch"
-                  assert r["finality_basis"] == "CMC_V5_HISTORICAL_COMPLETED_PERIOD_ONLY", f"{symbol}: finality basis mismatch"
-                  open_ts = parse_utc(r["open_time_utc"])
-                  close_ts = parse_utc(r["close_time_utc"])
-                  assert open_ts.hour == open_ts.minute == open_ts.second == open_ts.microsecond == 0, f"{symbol}: invalid open boundary"
-                  assert close_ts == open_ts + timedelta(days=1) - timedelta(milliseconds=1), f"{symbol}: invalid close boundary"
-                  assert close_ts < now, f"{symbol}: non-CLOSED candle"
-                  o, h, l, c = (Decimal(r[k]) for k in ("open", "high", "low", "close"))
-                  assert all(x.is_finite() and x > 0 for x in (o, h, l, c)), f"{symbol}: invalid OHLC"
-                  assert Decimal(0) < l <= min(o, c) <= max(o, c) <= h, f"{symbol}: invalid OHLC bounds"
-                  if r["volume_status"] == "AVAILABLE":
-                      v = Decimal(r["volume"])
-                      assert v.is_finite() and v >= 0 and r["volume_unit"] == "USDT", f"{symbol}: invalid converted volume"
-                  else:
-                      assert r["volume_status"] == "UNAVAILABLE_PROVIDER_NULL" and r["volume"] == "", f"{symbol}: null volume was altered"
-              print(f"{symbol} id={asset_id}: PASS — {len(rows)} CMC V5 CLOSED Daily OHLCV candles; latest {max(dates)}; quote basis CMC convert_id=825 (USDT)")
-      
-      - name: Report CMC status
-        if: always()
-        env:
-          CMC_KEY_AVAILABLE: ${{ steps.cmc_key.outputs.available }}
-          CMC_REFRESH_OUTCOME: ${{ steps.cmc_refresh.outcome }}
-        shell: bash
-        run: |
-          if [ "$CMC_KEY_AVAILABLE" != "true" ]; then
-            echo "CMC STATUS: BLOCKED — add CMC_PRO_API_KEY (or CMC_API_KEY) in GitHub Actions Secrets."
-          elif [ "$CMC_REFRESH_OUTCOME" != "success" ]; then
-            echo "::warning::CMC STATUS: BLOCKED — API request failed; inspect CMC collector logs. Binance remains operational."
-          else
-            echo "CMC STATUS: reference + V5 Daily OHLCV collector completed; validation follows."
-          fi
-
       - name: Commit updated market data
         if: always()
         shell: bash
@@ -217,11 +73,8 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/binance/ data/radar/
-          if [ -d "data/cmc" ]; then
-            git add data/cmc/
-          fi
           if ! git diff --cached --quiet; then
-            git commit -m "Auto update Binance Daily CLOSED and CMC references plus V5 OHLCV"
+            git commit -m "Auto update Binance Spot Daily CLOSED data"
             git push
           else
             echo "No changes"
