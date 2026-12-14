@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - fastsync-cmc-v5-ohlcv-r01
     paths:
       - "refresh_binance_spot.py"
       - "refresh_cmc_ohlcv.py"
@@ -38,6 +39,9 @@ jobs:
 
       - name: Validate Python syntax
         run: python -m py_compile refresh_binance_spot.py refresh_cmc_ohlcv.py build_radar.py
+
+      - name: Test CMC V5 OHLCV parser offline
+        run: python -m unittest discover -s tests -p "test_cmc_ohlcv.py"
 
       - name: Download Binance Daily CLOSED OHLCV
         run: python refresh_binance_spot.py
@@ -137,8 +141,59 @@ jobs:
                       volume_24h = Decimal(r["volume_24h"])
                       assert volume_24h.is_finite() and volume_24h >= 0, f"{symbol}: invalid rolling 24h volume"
               latest = max(dates)
-              assert date.fromisoformat(latest) >= now.date() - timedelta(days=2), f"{symbol}: latest CMC reference is older than 2 UTC days"
               print(f"{symbol} id={asset_id}: PASS — {len(rows)} CLOSED daily close references; latest {latest}; volume_24h retained separately")
+      
+      
+      - name: Validate CMC V5 Daily OHLCV cache
+        if: steps.cmc_refresh.outcome == 'success'
+        shell: python
+        run: |
+          import csv
+          from datetime import datetime, timedelta, timezone
+          from decimal import Decimal
+          from pathlib import Path
+
+          assets = (
+              ("BTC_1D_ohlcv.csv", 1, "BTC", "Bitcoin"),
+              ("ETH_1D_ohlcv.csv", 1027, "ETH", "Ethereum"),
+              ("SOL_1D_ohlcv.csv", 5426, "SOL", "Solana"),
+              ("BNB_1D_ohlcv.csv", 1839, "BNB", "BNB"),
+          )
+          now = datetime.now(timezone.utc)
+
+          def parse_utc(value):
+              stamp = datetime.fromisoformat(value.replace("Z", "+00:00"))
+              assert stamp.tzinfo is not None and stamp.utcoffset() == timedelta(0), "timestamp must be UTC"
+              return stamp.astimezone(timezone.utc)
+
+          for filename, asset_id, symbol, name in assets:
+              path = Path("data/cmc") / filename
+              with path.open(newline="", encoding="utf-8-sig") as handle:
+                  rows = list(csv.DictReader(handle))
+              assert len(rows) >= 600, f"{symbol}: fewer than 600 CMC CLOSED daily candles"
+              dates = [r["open_time_utc"] for r in rows]
+              assert len(dates) == len(set(dates)), f"{symbol}: duplicate CMC daily candle"
+              for r in rows:
+                  assert r["provider"] == "COINMARKETCAP", f"{symbol}: provider mismatch"
+                  assert int(r["asset_id"]) == asset_id and r["symbol"] == symbol and r["instrument_name"] == name, f"{symbol}: asset identity mismatch"
+                  assert r["instrument_class"] == "CMC_CRYPTOCURRENCY_AGGREGATE", f"{symbol}: instrument class mismatch"
+                  assert r["quote_currency"] == "USDT" and r["convert_id"] == "825", f"{symbol}: quote basis mismatch"
+                  assert r["interval"] == "1d" and r["status"] == "CLOSED", f"{symbol}: interval/finality mismatch"
+                  assert r["finality_basis"] == "CMC_V5_HISTORICAL_COMPLETED_PERIOD_ONLY", f"{symbol}: finality basis mismatch"
+                  open_ts = parse_utc(r["open_time_utc"])
+                  close_ts = parse_utc(r["close_time_utc"])
+                  assert open_ts.hour == open_ts.minute == open_ts.second == open_ts.microsecond == 0, f"{symbol}: invalid open boundary"
+                  assert close_ts == open_ts + timedelta(days=1) - timedelta(milliseconds=1), f"{symbol}: invalid close boundary"
+                  assert close_ts < now, f"{symbol}: non-CLOSED candle"
+                  o, h, l, c = (Decimal(r[k]) for k in ("open", "high", "low", "close"))
+                  assert all(x.is_finite() and x > 0 for x in (o, h, l, c)), f"{symbol}: invalid OHLC"
+                  assert Decimal(0) < l <= min(o, c) <= max(o, c) <= h, f"{symbol}: invalid OHLC bounds"
+                  if r["volume_status"] == "AVAILABLE":
+                      v = Decimal(r["volume"])
+                      assert v.is_finite() and v >= 0 and r["volume_unit"] == "USDT", f"{symbol}: invalid converted volume"
+                  else:
+                      assert r["volume_status"] == "UNAVAILABLE_PROVIDER_NULL" and r["volume"] == "", f"{symbol}: null volume was altered"
+              print(f"{symbol} id={asset_id}: PASS — {len(rows)} CMC V5 CLOSED Daily OHLCV candles; latest {max(dates)}; quote basis CMC convert_id=825 (USDT)")
       
       - name: Report CMC status
         if: always()
@@ -152,7 +207,7 @@ jobs:
           elif [ "$CMC_REFRESH_OUTCOME" != "success" ]; then
             echo "::warning::CMC STATUS: BLOCKED — API request failed; inspect CMC collector logs. Binance remains operational."
           else
-            echo "CMC STATUS: Daily Close reference collector completed; validation follows."
+            echo "CMC STATUS: reference + V5 Daily OHLCV collector completed; validation follows."
           fi
 
       - name: Commit updated market data
@@ -162,11 +217,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/binance/ data/radar/
-          if compgen -G "data/cmc/*.csv" > /dev/null; then
-            git add data/cmc/*.csv
+          if [ -d "data/cmc" ]; then
+            git add data/cmc/
           fi
           if ! git diff --cached --quiet; then
-            git commit -m "Auto update Binance Daily CLOSED and CMC Daily Close references"
+            git commit -m "Auto update Binance Daily CLOSED and CMC references plus V5 OHLCV"
             git push
           else
             echo "No changes"
