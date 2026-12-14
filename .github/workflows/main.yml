@@ -67,12 +67,30 @@ jobs:
       - name: Build Binance CCI WMA radar from CLOSED data
         run: python build_radar.py
 
-      - name: Download CMC Pro Daily CLOSED OHLCV
+      - name: Check CMC Pro API key secret
+        id: cmc_key
         env:
-          CMC_PRO_API_KEY: ${{ secrets.CMC_PRO_API_KEY }}
+          CMC_PRO_API_KEY: ${{ secrets.CMC_PRO_API_KEY || secrets.CMC_API_KEY }}
+        shell: bash
+        run: |
+          if [ -n "$CMC_PRO_API_KEY" ]; then
+            echo "available=true" >> "$GITHUB_OUTPUT"
+            echo "CMC Pro API key secret is configured (value hidden)."
+          else
+            echo "available=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::CMC_PRO_API_KEY / CMC_API_KEY secret is missing; CMC collector will be skipped."
+          fi
+
+      - name: Download CMC Pro Daily CLOSED OHLCV
+        id: cmc_refresh
+        if: steps.cmc_key.outputs.available == 'true'
+        continue-on-error: true
+        env:
+          CMC_PRO_API_KEY: ${{ secrets.CMC_PRO_API_KEY || secrets.CMC_API_KEY }}
         run: python refresh_cmc_ohlcv.py
 
       - name: Validate CMC CLOSED source cache
+        if: steps.cmc_refresh.outcome == 'success'
         shell: python
         run: |
           import csv
@@ -102,6 +120,21 @@ jobs:
                   if r["volume"]:
                       assert Decimal(r["volume"]) >= 0, f"{symbol}: negative volume"
               print(f"{symbol} id={asset_id}: PASS — {len(rows)} CMC CLOSED candles; latest {dates[-1]}")
+
+      - name: Report CMC status
+        if: always()
+        env:
+          CMC_KEY_AVAILABLE: ${{ steps.cmc_key.outputs.available }}
+          CMC_REFRESH_OUTCOME: ${{ steps.cmc_refresh.outcome }}
+        shell: bash
+        run: |
+          if [ "$CMC_KEY_AVAILABLE" != "true" ]; then
+            echo "CMC STATUS: BLOCKED — add CMC_PRO_API_KEY (or CMC_API_KEY) in GitHub Actions Secrets."
+          elif [ "$CMC_REFRESH_OUTCOME" != "success" ]; then
+            echo "::warning::CMC STATUS: BLOCKED — API request failed; inspect CMC collector logs. Binance remains operational."
+          else
+            echo "CMC STATUS: collector completed; CLOSED cache validation follows."
+          fi
 
       - name: Commit updated market data
         if: always()
