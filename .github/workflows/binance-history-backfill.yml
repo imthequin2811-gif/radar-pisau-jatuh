@@ -29,7 +29,7 @@ jobs:
         run: |
           python -m py_compile backfill_binance_history.py refresh_binance_spot.py
           python -m unittest test_backfill_binance_history.py
-      - name: Fetch full Binance Spot Daily CLOSED history
+      - name: Fetch checksummed Binance Vision Spot Daily CLOSED monthly archives
         run: python backfill_binance_history.py
       - name: Verify extended CLOSED source archives
         shell: python
