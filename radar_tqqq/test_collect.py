@@ -1,6 +1,6 @@
 import datetime as dt
 import unittest
-from collect import coverage_time, parse_ndth, quote_yahoo, validate_row, UTC
+from collect import coverage_time, daily_yahoo, parse_ndth, quote_yahoo, validate_row, UTC
 
 class DataSafetyTests(unittest.TestCase):
     def test_missing_monday_prevents_false_tuesday_close(self):
@@ -11,6 +11,28 @@ class DataSafetyTests(unittest.TestCase):
     def test_weekend_can_finish_closed_calendar_bucket(self):
         now = dt.datetime(2026, 11, 15, 8, tzinfo=UTC)
         self.assertEqual(coverage_time('2026-11-13', now), '2026-11-15T08:00:00+00:00')
+
+    def test_tqqq_max_history_accepts_pre_2020_rows_without_changing_default_cutoff(self):
+        start = dt.datetime(2010, 2, 11, tzinfo=UTC)
+        stamps = [int((start + dt.timedelta(days=i)).timestamp()) for i in range(300)]
+        values = [5.0 + i / 100 for i in range(300)]
+        fixture = {
+            'meta': {
+                'exchangeTimezoneName': 'UTC',
+                'currentTradingPeriod': {'regular': {'start': 0, 'end': 0}},
+            },
+            'timestamp': stamps,
+            'indicators': {'quote': [{
+                'open': values, 'high': [v + 0.2 for v in values],
+                'low': [v - 0.2 for v in values], 'close': values,
+            }]},
+        }
+        now = dt.datetime(2026, 12, 14, tzinfo=UTC)
+        with self.assertRaises(ValueError):
+            daily_yahoo(fixture, now)
+        rows = daily_yahoo(fixture, now, min_date=dt.date(2010, 1, 1))
+        self.assertEqual(len(rows), 300)
+        self.assertEqual(rows[0]['date'], '2010-02-11')
 
     def test_future_and_invalid_quotes_rejected(self):
         now = dt.datetime(2026, 11, 17, tzinfo=UTC)
