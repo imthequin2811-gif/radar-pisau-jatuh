@@ -1,27 +1,29 @@
 {
   "version": "C002E",
-  "generated_utc": "2026-12-14T11:50:45.122425+00:00",
-  "latest_expected_session": "2026-12-11",
+  "generated_utc": "2026-12-15T17:51:53.172383+00:00",
+  "latest_expected_session": "2026-12-14",
   "assets": {
     "NDTH": {
       "rows": 3004,
       "first": "2015-01-02",
       "last": "2026-12-11",
-      "expected": 2249,
-      "missing": 0,
-      "missing_recent": [],
+      "expected": 2250,
+      "missing": 1,
+      "missing_recent": [
+        "2026-12-14"
+      ],
       "extra": 0,
-      "coverage_complete": true,
+      "coverage_complete": false,
       "calendar": "NASDAQ regular sessions, provider availability still needs audit",
-      "status": "COVERAGE_OK",
+      "status": "GAPS_OR_STALE",
       "type": "OHLC",
       "source": "https://raw.githubusercontent.com/imthequin2811-gif/radar-pisau-jatuh/main/data/tqqq_radar/market-data.json"
     },
     "TQQQ": {
-      "rows": 3004,
+      "rows": 3005,
       "first": "2015-01-02",
-      "last": "2026-12-11",
-      "expected": 2249,
+      "last": "2026-12-14",
+      "expected": 2250,
       "missing": 0,
       "missing_recent": [],
       "extra": 0,
@@ -32,10 +34,10 @@
       "source": "Yahoo Finance via yfinance"
     },
     "SQQQ": {
-      "rows": 3004,
+      "rows": 3005,
       "first": "2015-01-02",
-      "last": "2026-12-11",
-      "expected": 2249,
+      "last": "2026-12-14",
+      "expected": 2250,
       "missing": 0,
       "missing_recent": [],
       "extra": 0,
@@ -46,10 +48,10 @@
       "source": "Yahoo Finance via yfinance"
     },
     "QQQ": {
-      "rows": 3004,
+      "rows": 3005,
       "first": "2015-01-02",
-      "last": "2026-12-11",
-      "expected": 2249,
+      "last": "2026-12-14",
+      "expected": 2250,
       "missing": 0,
       "missing_recent": [],
       "extra": 0,
