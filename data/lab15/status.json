@@ -1,13 +1,29 @@
 {
   "version": "C002E",
-  "generated_utc": "2026-12-16T10:44:15.754791+00:00",
-  "latest_expected_session": "2026-12-15",
+  "generated_utc": "2026-12-17T04:08:03.525416+00:00",
+  "latest_expected_session": "2026-12-16",
   "assets": {
     "NDTH": {
       "rows": 3006,
       "first": "2015-01-02",
       "last": "2026-12-15",
-      "expected": 2251,
+      "expected": 2252,
+      "missing": 1,
+      "missing_recent": [
+        "2026-12-16"
+      ],
+      "extra": 0,
+      "coverage_complete": false,
+      "calendar": "NASDAQ regular sessions, provider availability still needs audit",
+      "status": "GAPS_OR_STALE",
+      "type": "OHLC",
+      "source": "https://raw.githubusercontent.com/imthequin2811-gif/radar-pisau-jatuh/main/data/tqqq_radar/market-data.json"
+    },
+    "TQQQ": {
+      "rows": 3007,
+      "first": "2015-01-02",
+      "last": "2026-12-16",
+      "expected": 2252,
       "missing": 0,
       "missing_recent": [],
       "extra": 0,
@@ -15,23 +31,33 @@
       "calendar": "NASDAQ regular sessions, provider availability still needs audit",
       "status": "COVERAGE_OK",
       "type": "OHLC",
-      "source": "https://raw.githubusercontent.com/imthequin2811-gif/radar-pisau-jatuh/main/data/tqqq_radar/market-data.json"
-    },
-    "TQQQ": {
-      "status": "ERROR_OLD_DATA_RETAINED",
-      "error": "empty/non-finite price",
-      "type": "OHLC",
       "source": "Yahoo Finance via yfinance"
     },
     "SQQQ": {
-      "status": "ERROR_OLD_DATA_RETAINED",
-      "error": "empty/non-finite price",
+      "rows": 3007,
+      "first": "2015-01-02",
+      "last": "2026-12-16",
+      "expected": 2252,
+      "missing": 0,
+      "missing_recent": [],
+      "extra": 0,
+      "coverage_complete": true,
+      "calendar": "NASDAQ regular sessions, provider availability still needs audit",
+      "status": "COVERAGE_OK",
       "type": "OHLC",
       "source": "Yahoo Finance via yfinance"
     },
     "QQQ": {
-      "status": "ERROR_OLD_DATA_RETAINED",
-      "error": "empty/non-finite price",
+      "rows": 3007,
+      "first": "2015-01-02",
+      "last": "2026-12-16",
+      "expected": 2252,
+      "missing": 0,
+      "missing_recent": [],
+      "extra": 0,
+      "coverage_complete": true,
+      "calendar": "NASDAQ regular sessions, provider availability still needs audit",
+      "status": "COVERAGE_OK",
       "type": "OHLC",
       "source": "Yahoo Finance via yfinance"
     },
