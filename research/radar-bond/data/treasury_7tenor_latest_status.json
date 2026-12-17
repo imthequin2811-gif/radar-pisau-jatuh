@@ -1,7 +1,7 @@
 {
   "data_type": "US_TREASURY_DAILY_PAR_YIELD_CURVE",
   "status": "CURRENT",
-  "as_of_utc": "2026-12-16T21:50:44+00:00",
+  "as_of_utc": "2026-12-17T07:26:36+00:00",
   "last_observation_us_session": "2026-12-16",
   "last_yields_pct": {
     "2Y": 4.71,
@@ -15,9 +15,9 @@
   "2s10s_basis_points": 19.0,
   "5s30s_basis_points": 57.0,
   "records": 9245,
-  "days_since_latest_weekdays_approx": 0,
+  "days_since_latest_weekdays_approx": 1,
   "source_latest": {
-    "github_mirror": "2026-12-15",
+    "github_mirror": "2026-12-16",
     "treasury_csv_2025": "2025-12-31",
     "treasury_csv_2026": "2026-12-16"
   },
@@ -25,8 +25,8 @@
   "historical_source": "https://raw.githubusercontent.com/fujiapple852/yield/master/data/us_treasury_yield_curve_history.csv",
   "primary_source": "U.S. Treasury official CSV/XML yearly endpoints",
   "policy": "Never forward fill holiday/zero yield or substitute 10Y from another methodology.",
-  "dashboard_regenerated": true,
+  "dashboard_regenerated": false,
   "changed_dates_this_run": 489,
-  "original_cache_rows": 9244,
+  "original_cache_rows": 9245,
   "important": "Scheduled publication may lag or GitHub Actions may be disabled; verify workflow runs."
 }
