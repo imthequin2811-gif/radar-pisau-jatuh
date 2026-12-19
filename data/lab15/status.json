@@ -1,16 +1,16 @@
 {
   "version": "C002E",
-  "generated_utc": "2026-12-18T03:29:26.666310+00:00",
-  "latest_expected_session": "2026-12-17",
+  "generated_utc": "2026-12-19T03:24:44.322686+00:00",
+  "latest_expected_session": "2026-12-18",
   "assets": {
     "NDTH": {
-      "rows": 3007,
+      "rows": 3008,
       "first": "2015-01-02",
-      "last": "2026-12-16",
-      "expected": 2253,
+      "last": "2026-12-17",
+      "expected": 2254,
       "missing": 1,
       "missing_recent": [
-        "2026-12-17"
+        "2026-12-18"
       ],
       "extra": 0,
       "coverage_complete": false,
@@ -20,10 +20,10 @@
       "source": "https://raw.githubusercontent.com/imthequin2811-gif/radar-pisau-jatuh/main/data/tqqq_radar/market-data.json"
     },
     "TQQQ": {
-      "rows": 3008,
+      "rows": 3009,
       "first": "2015-01-02",
-      "last": "2026-12-17",
-      "expected": 2253,
+      "last": "2026-12-18",
+      "expected": 2254,
       "missing": 0,
       "missing_recent": [],
       "extra": 0,
@@ -34,10 +34,10 @@
       "source": "Yahoo Finance via yfinance"
     },
     "SQQQ": {
-      "rows": 3008,
+      "rows": 3009,
       "first": "2015-01-02",
-      "last": "2026-12-17",
-      "expected": 2253,
+      "last": "2026-12-18",
+      "expected": 2254,
       "missing": 0,
       "missing_recent": [],
       "extra": 0,
@@ -48,10 +48,10 @@
       "source": "Yahoo Finance via yfinance"
     },
     "QQQ": {
-      "rows": 3008,
+      "rows": 3009,
       "first": "2015-01-02",
-      "last": "2026-12-17",
-      "expected": 2253,
+      "last": "2026-12-18",
+      "expected": 2254,
       "missing": 0,
       "missing_recent": [],
       "extra": 0,
