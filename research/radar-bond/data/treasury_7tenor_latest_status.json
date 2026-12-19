@@ -1,32 +1,32 @@
 {
   "data_type": "US_TREASURY_DAILY_PAR_YIELD_CURVE",
   "status": "CURRENT",
-  "as_of_utc": "2026-12-18T06:50:51+00:00",
-  "last_observation_us_session": "2026-12-17",
+  "as_of_utc": "2026-12-19T06:33:50+00:00",
+  "last_observation_us_session": "2026-12-18",
   "last_yields_pct": {
     "2Y": 4.81,
-    "3Y": 4.81,
+    "3Y": 4.82,
     "5Y": 4.82,
-    "7Y": 4.89,
-    "10Y": 4.99,
+    "7Y": 4.88,
+    "10Y": 4.98,
     "20Y": 5.41,
-    "30Y": 5.38
+    "30Y": 5.37
   },
-  "2s10s_basis_points": 18.0,
-  "5s30s_basis_points": 56.0,
-  "records": 9246,
-  "days_since_latest_weekdays_approx": 1,
+  "2s10s_basis_points": 17.0,
+  "5s30s_basis_points": 55.0,
+  "records": 9247,
+  "days_since_latest_weekdays_approx": 0,
   "source_latest": {
     "github_mirror": "2026-12-17",
     "treasury_csv_2025": "2025-12-31",
-    "treasury_csv_2026": "2026-12-17"
+    "treasury_csv_2026": "2026-12-18"
   },
   "source_errors": {},
   "historical_source": "https://raw.githubusercontent.com/fujiapple852/yield/master/data/us_treasury_yield_curve_history.csv",
   "primary_source": "U.S. Treasury official CSV/XML yearly endpoints",
   "policy": "Never forward fill holiday/zero yield or substitute 10Y from another methodology.",
   "dashboard_regenerated": true,
-  "changed_dates_this_run": 490,
-  "original_cache_rows": 9245,
+  "changed_dates_this_run": 491,
+  "original_cache_rows": 9246,
   "important": "Scheduled publication may lag or GitHub Actions may be disabled; verify workflow runs."
 }
